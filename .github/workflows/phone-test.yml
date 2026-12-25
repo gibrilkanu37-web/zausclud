@@ -1,8 +1,8 @@
 name: Phone app test
 on:
   push:
-    branches-ignore: [main, test-call, test-shots]
-    paths: ['phone-app/**', '.github/workflows/phone-test.yml', '.github/phone-test.sh', '.github/tap.py']
+    branches-ignore: [main, test-call, test-shots, talk-shots]
+    paths: ['phone-app/**', '.github/workflows/phone-test.yml', '.github/phone-test.sh', '.github/tap.py', '.github/pretend-server.py']
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,10 +19,11 @@ jobs:
       - name: Build a test copy that listens to its own test line and never to the real one
         run: |
           D=phone-app/app/src/main/java/com/zeusclaup/chairman
-          sed -i 's#zausclud/main/phone/call.json#zausclud/test-call/call.json#' $D/Store.java
-          sed -i 's#contents/phone/call.json?ref=main#contents/call.json?ref=test-call#' $D/Store.java
+          sed -i 's#https://ykfserkgeuafflmrpsxm.supabase.co/functions/v1/chairman#http://10.0.2.2:8787/#' $D/Store.java
+          sed -i 's#zausclud/main/phone/call.json#zausclud/no-such-line/call.json#; s#ref=main#ref=no-such-line#; s#id=1UGdYZbzvcWthnysa2ijH0vQEtmvZz8Le#id=none#' $D/Store.java
           sed -i 's#m.contains("tecno")#true#' $D/MainActivity.java
-          ! grep -E 'zausclud/main/|ref=main' $D/Store.java
+          sed -i 's#<application #<application android:usesCleartextTraffic="true" #' phone-app/app/src/main/AndroidManifest.xml
+          ! grep -E 'zausclud/main/|ref=main|supabase.co' $D/Store.java
           gradle -p phone-app :app:assembleDebug --no-daemon -q
           cp phone-app/app/build/outputs/apk/debug/app-debug.apk Test.apk
           command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
@@ -31,8 +32,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Open the test line
-        run: bash .github/test-call.sh none
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -46,8 +45,8 @@ jobs:
         run: |
           git config user.name test
           git config user.email test@users.noreply.github.com
-          git checkout -q --orphan test-shots
+          git checkout -q --orphan talk-shots
           git rm -rqf --cached .
           git add -f shots
           git commit -qm "Test pictures"
-          git push -f origin test-shots
+          git push -f origin talk-shots

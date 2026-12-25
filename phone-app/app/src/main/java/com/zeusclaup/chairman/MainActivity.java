@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
     call.setOnClickListener(v -> { if (paired()) startActivity(CallActivity.open(this, CallActivity.CALL)); });
     write.setOnClickListener(v -> { if (paired()) startActivity(CallActivity.open(this, CallActivity.WRITE)); });
     sound.setOnClickListener(v -> checkVoice());
-    test.setOnClickListener(v -> { Store.meeting(this, false); Store.call(this, "", "Test call", "Gibril, this is the Chairman. If you can hear me, my line to you works. This was only a test, so there is nothing to sign and nothing to fear. When a real call comes, you will hear my whole message right here, in my own office, and then you can answer me."); test.setText("Lock your phone. It rings in 8 seconds"); hand.postDelayed(() -> { Watch.ring(getApplicationContext()); test.setText("Let him ring now"); }, 8_000); });
+    test.setOnClickListener(v -> { Store.meeting(this, false); Store.call(this, "", "Test call", "Gibril, this is the Chairman. If you can hear me, my line to you works. This was only a test, so there is nothing to sign and nothing to fear. When a real call comes, you will hear my whole message right here, in my own office, and then you can answer me."); test.setText("Lock your phone. It rings in 8 seconds"); Store.tries(this, 0); Store.again(this, System.currentTimeMillis() + 7_500); Tick.next(this, 8_000); hand.postDelayed(() -> test.setText("Let him ring now"), 12_000); });
     Watch.listen(this);
     Tick.next(this, 2_000);
   }
