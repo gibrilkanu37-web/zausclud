@@ -49,7 +49,9 @@ for i in $(seq 1 60); do
 done
 note "daily rang=$DAILY at $(adb shell date +%H:%M:%S | tr -d '\r')"
 shot 5-daily
-tap "In 30 minutes"
+tap "Answer"
+sleep 18
+adb shell input keyevent 3
 sleep 2
 adb shell date -u "$(date -u +%m%d%H%M%Y.%S)"
 adb shell input keyevent 224; adb shell input swipe 500 1800 500 400 300; adb shell input text 1234; adb shell input keyevent 66; sleep 2
