@@ -135,11 +135,11 @@ Deno.serve(async (req) => {
     const token = req.headers.get("x-chairman") ?? "";
     if (!/^[0-9a-f]{64}$/.test(token)) return out({ error: "pair" }, 401);
     const th = await hash(token);
-    const known = await work((q) => q`update chairman.device set seen_at = now() where token_hash = ${th} returning 1`);
+    const known = await work<Sql[]>((q) => q`update chairman.device set seen_at = now() where token_hash = ${th} returning 1`);
     if (!known.length) return out({ error: "pair" }, 401);
 
     if (o.do === "check") {
-      const c = await work((q) => q`update chairman.call set fetched_at = coalesce(fetched_at, now()) where id = (select id from chairman.call where answered_at is null and due_at <= now() and due_at > now() - interval '3 hours' order by due_at desc limit 1) returning id, why, words`);
+      const c = await work<Sql[]>((q) => q`update chairman.call set fetched_at = coalesce(fetched_at, now()) where id = (select id from chairman.call where answered_at is null and due_at <= now() and due_at > now() - interval '3 hours' order by due_at desc limit 1) returning id, why, words`);
       return out({ call: c[0] ?? null, brain: !!Deno.env.get("GEMINI_API_KEY") });
     }
     if (o.do === "answered") {
