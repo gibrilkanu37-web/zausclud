@@ -16,19 +16,22 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.format.DateUtils;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** One screen: is the line open, try the ring, go and talk to him. */
+/** The front door: call him, write to him, and see that he can ring this phone and be heard. */
 public class MainActivity extends Activity {
   private final Handler hand = new Handler(Looper.getMainLooper());
   private TextView state;
-  private Button fix, daily;
+  private Button fix, daily, sound;
+  private Voice voice;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -41,7 +44,7 @@ public class MainActivity extends Activity {
     face.setImageResource(R.drawable.face);
     face.setScaleType(ImageView.ScaleType.CENTER_CROP);
     face.setContentDescription("The Chairman");
-    LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, Look.dp(this, 360));
+    LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, Look.dp(this, 300));
     fp.setMargins(-g, 0, -g, g);
     all.addView(face, fp);
     all.addView(Look.text(this, "The Chairman", 30, true));
@@ -49,9 +52,10 @@ public class MainActivity extends Activity {
     state.setPadding(0, Look.dp(this, 8), 0, Look.dp(this, 22));
     all.addView(state);
     fix = Look.button(this, "Finish the setup", 0xFFC8371E);
-    Button test = Look.button(this, "Let him ring now", 0xFF1F8A4C), talk = Look.button(this, "Talk to him", 0xFF3A302B);
+    Button call = Look.button(this, "Call him", 0xFF1F8A4C), write = Look.button(this, "Write to him", 0xFF3A302B), test = Look.button(this, "Let him ring now", 0xFF3A302B);
+    sound = Look.button(this, "Check his voice", 0xFF3A302B);
     daily = Look.button(this, "", 0xFF3A302B);
-    for (Button x : new Button[]{fix, talk, daily, test}) {
+    for (Button x : new Button[]{call, write, fix, daily, test, sound}) {
       LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, Look.dp(this, 58));
       p.setMargins(0, 0, 0, Look.dp(this, 12));
       all.addView(x, p);
@@ -61,8 +65,10 @@ public class MainActivity extends Activity {
     setContentView(s);
     fix.setOnClickListener(v -> step());
     daily.setOnClickListener(v -> pickTime());
-    test.setOnClickListener(v -> { Store.meeting(this, false); test.setText("Lock your phone. It rings in 8 seconds"); hand.postDelayed(() -> { Watch.ring(getApplicationContext()); test.setText("Let him ring now"); }, 8_000); });
-    talk.setOnClickListener(v -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Store.APP))); } catch (RuntimeException ignored) { } });
+    call.setOnClickListener(v -> { if (paired()) startActivity(CallActivity.open(this, CallActivity.CALL)); });
+    write.setOnClickListener(v -> { if (paired()) startActivity(CallActivity.open(this, CallActivity.WRITE)); });
+    sound.setOnClickListener(v -> checkVoice());
+    test.setOnClickListener(v -> { Store.meeting(this, false); Store.call(this, "", "Test call", "Gibril, this is the Chairman. If you can hear me, my line to you works. This was only a test, so there is nothing to sign and nothing to fear. When a real call comes, you will hear my whole message right here, in my own office, and then you can answer me."); test.setText("Lock your phone. It rings in 8 seconds"); hand.postDelayed(() -> { Watch.ring(getApplicationContext()); test.setText("Let him ring now"); }, 8_000); });
     Watch.listen(this);
     Tick.next(this, 2_000);
   }
@@ -77,6 +83,55 @@ public class MainActivity extends Activity {
   }
   private void dailyLabel() { daily.setText(Store.daily(this) < 0 ? "Daily call: off" : "Daily call: " + Store.clock(Store.daily(this))); }
 
+  /** The phone gets its own key once, for a code that works one time. */
+  private boolean paired() { if (!Store.token(this).isEmpty()) return true; pair(""); return false; }
+  private void pair(String note) {
+    EditText in = new EditText(this);
+    in.setHint("Your code");
+    in.setSingleLine(true);
+    in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+    new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Connect this phone to him").setMessage(note + "Type the code that Claude gave you. It works once, and only this phone can then talk to him.").setView(in)
+        .setNegativeButton("Later", null).setPositiveButton("Connect", (d, w) -> {
+          String code = in.getText().toString().trim();
+          state.setText("Connecting.");
+          new Thread(() -> {
+            String wrong = "There is no internet right now.\n\n";
+            try {
+              org.json.JSONObject a = Line.ask(getApplicationContext(), Line.body("pair").put("code", code), 20_000);
+              if (a.has("token")) { Store.token(getApplicationContext(), a.getString("token")); wrong = null; } else wrong = "That code did not work. Check it, or ask for a new one.\n\n";
+            } catch (Exception ignored) { }
+            final String x = wrong;
+            runOnUiThread(() -> { if (isFinishing()) return; if (x == null) { Tick.next(this, 1_000); refresh(); } else pair(x); });
+          }).start();
+        }).show();
+  }
+
+  /** Does his voice really make a sound? It is measured first, and then played. */
+  private void checkVoice() {
+    if (voice != null) voice.close();
+    sound.setText("Checking");
+    voice = new Voice(this, s -> { });
+    voice.measure(top -> {
+      if (voice == null) return;
+      int s = voice.state();
+      if (s == Voice.FINE && top < 300) s = Voice.STUCK;
+      if (s != Voice.FINE) { sound.setText("Check his voice"); tell(s); return; }
+      sound.setText("Listen");
+      voice.say("Gibril, this is the Chairman. Can you hear me?", () -> {
+        sound.setText("Check his voice");
+        if (voice != null && voice.state() != Voice.FINE) { tell(voice.state()); return; }
+        if (!isFinishing()) new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Did you hear him?").setMessage("He said: Gibril, this is the Chairman. Can you hear me?")
+            .setPositiveButton("Yes", null).setNegativeButton("No", (d, w) -> tell(Voice.STUCK)).show();
+      });
+    });
+  }
+  private void tell(int s) {
+    if (isFinishing()) return;
+    new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("You cannot hear him yet").setMessage(CallActivity.trouble(s, false))
+        .setPositiveButton(CallActivity.trouble(s, true), (d, w) -> CallActivity.repair(this, s, this::checkVoice)).setNegativeButton("Later", null).show();
+  }
+
+  private boolean mayHear() { return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }
   private boolean mayNotify() { return Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
   private boolean mayFill() { return Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent(); }
   private boolean mayStayAwake() { return ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()); }
@@ -105,7 +160,11 @@ public class MainActivity extends Activity {
   private void step() {
     Uri me = Uri.parse("package:" + getPackageName());
     try {
-      if (!mayNotify()) {
+      if (Store.token(this).isEmpty()) pair("");
+      else if (!mayHear()) {
+        if (shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) || !Store.prefs(this).getBoolean("askedMic", false)) { Store.prefs(this).edit().putBoolean("askedMic", true).apply(); requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 2); }
+        else startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me));
+      } else if (!mayNotify()) {
         if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) || !Store.prefs(this).getBoolean("askedNote", false)) { Store.prefs(this).edit().putBoolean("askedNote", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1); }
         else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
       } else if (!mayFill()) startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, me));
@@ -114,16 +173,19 @@ public class MainActivity extends Activity {
     } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me)); }
   }
 
+  private void refresh() { hand.removeCallbacks(shows); show(); }
+  private final Runnable shows = this::show;
   private void show() {
-    boolean ready = mayNotify() && mayFill() && mayStayAwake() && mayStart();
-    String of = strict() ? " of 4: " : " of 3: ";
+    boolean key = !Store.token(this).isEmpty(), ring = mayNotify() && mayFill() && mayStayAwake() && mayStart(), ready = key && mayHear() && ring;
+    String of = " of " + (strict() ? 6 : 5) + ": ";
     fix.setVisibility(ready ? View.GONE : View.VISIBLE);
-    fix.setText(!mayNotify() ? "Step 1" + of + "let him send notices" : !mayFill() ? "Step 2" + of + "let him fill the screen" : !mayStayAwake() ? "Step 3" + of + "let him reach you while the phone sleeps" : "Step 4" + of + "keep him running");
+    fix.setText(!key ? "Step 1" + of + "put in your code" : !mayHear() ? "Step 2" + of + "let him hear you" : !mayNotify() ? "Step 3" + of + "let him send notices" : !mayFill() ? "Step 4" + of + "let him fill the screen" : !mayStayAwake() ? "Step 5" + of + "let him reach you while the phone sleeps" : "Step 6" + of + "keep him running");
     long at = Store.reached(this);
-    state.setText(!ready ? "He cannot ring you yet." : at == 0 ? "Opening the line." : "He can ring this phone. Line checked " + (System.currentTimeMillis() - at < 60_000 ? "just now." : DateUtils.getRelativeTimeSpanString(at) + "."));
-    hand.postDelayed(this::show, 3_000);
+    state.setText(!key ? "This phone is not connected to him yet." : !ring ? "He cannot ring you yet." : at == 0 ? "Opening the line." : "He can ring this phone. Line checked " + (System.currentTimeMillis() - at < 60_000 ? "just now." : DateUtils.getRelativeTimeSpanString(at) + "."));
+    hand.postDelayed(shows, 3_000);
   }
 
   @Override protected void onResume() { super.onResume(); dailyLabel(); show(); }
-  @Override protected void onPause() { hand.removeCallbacksAndMessages(null); super.onPause(); }
+  @Override protected void onPause() { hand.removeCallbacks(shows); super.onPause(); }
+  @Override protected void onStop() { if (voice != null) { voice.close(); voice = null; sound.setText("Check his voice"); } super.onStop(); }
 }

@@ -58,7 +58,7 @@ public class Watch extends Service {
 
   static void notifyCall(Context c) {
     channels(c);
-    Notification n = builder(c, "call").setSmallIcon(R.drawable.ic_chair).setContentTitle("The Chairman is calling").setContentText(Store.meeting(c) ? "Time for your daily meeting. Tap to answer." : "He needs you now. Tap to answer.")
+    Notification n = builder(c, "call").setSmallIcon(R.drawable.ic_chair).setContentTitle("The Chairman is calling").setContentText(Store.meeting(c) ? "Time for your daily meeting. Tap to answer." : (Store.why(c).isEmpty() ? "He needs you now" : Store.why(c)) + ". Tap to answer.")
         .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setPriority(Notification.PRIORITY_MAX).setVisibility(Notification.VISIBILITY_PUBLIC)
         .setContentIntent(screen(c)).setFullScreenIntent(screen(c), true).build();
     ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).notify(CALL, n);
@@ -109,7 +109,7 @@ public class Watch extends Service {
     Store.again(this, n < 3 ? System.currentTimeMillis() + 10 * 60_000L : 0);
     quiet();
     Notification m = builder(this, "call").setSmallIcon(R.drawable.ic_chair).setContentTitle("The Chairman called").setContentText("Tap to hear what he needs.").setAutoCancel(true)
-        .setContentIntent(PendingIntent.getActivity(this, 4, new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Store.APP)), PendingIntent.FLAG_IMMUTABLE)).build();
+        .setContentIntent(PendingIntent.getActivity(this, 4, CallActivity.open(this, Store.meeting(this) ? CallActivity.MEETING : CallActivity.ANSWER), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
     ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(5, m);
     sendBroadcast(new Intent("com.zeusclaup.chairman.OVER").setPackage(getPackageName()));
   }

@@ -50,6 +50,18 @@ public class Tick extends BroadcastReceiver {
     if (again > 0 && System.currentTimeMillis() >= again) { Store.again(c, 0); Watch.ring(c); return; }
     if (Store.dailyDue(c)) { Store.met(c); Store.tries(c, 0); Store.meeting(c, true); Watch.ring(c); return; }
     boolean new1 = false, new2 = false, heard = false;
+    if (!Store.token(c).isEmpty()) try {
+      JSONObject r = Line.ask(c, Line.body("check"), 9_000), o = r.optJSONObject("call");
+      if (!r.has("error")) heard = true;
+      if (o != null && fresh(c, o.optString("id"), System.currentTimeMillis())) {
+        Store.checked(c, true);
+        Store.call(c, o.optString("id"), o.optString("why"), o.optString("words"));
+        Store.tries(c, 0);
+        Store.meeting(c, false);
+        Watch.ring(c);
+        return;
+      }
+    } catch (Exception ignored) { }
     String page = get(Store.FAST, null);
     if (page == null) page = get(Store.CALLS, null);
     if (page != null) try {
@@ -64,7 +76,7 @@ public class Tick extends BroadcastReceiver {
       if (m.find()) new2 = fresh(c, "bell-" + m.group(1), time(m.group(1), "yyyyMMdd-HHmm"));
     }
     Store.checked(c, heard);
-    if (new1 || new2) { Store.tries(c, 0); Store.meeting(c, false); Watch.ring(c); }
+    if (new1 || new2) { Store.call(c, "", "", ""); Store.tries(c, 0); Store.meeting(c, false); Watch.ring(c); }
   }
 
   /** True once for each call that is new and less than three hours old. */

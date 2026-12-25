@@ -1,19 +1,13 @@
 package com.zeusclaup.chairman;
 
 import android.app.Activity;
-import android.app.KeyguardManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
 import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -22,13 +16,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.util.Locale;
-
 /** The incoming call: his face, Answer, or in 30 minutes. */
 public class RingActivity extends Activity {
-  private final Handler hand = new Handler(Looper.getMainLooper());
-  private TextToSpeech voice;
-  private boolean left;
   private TextView line;
   private final BroadcastReceiver over = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { finish(); } };
 
@@ -37,7 +26,6 @@ public class RingActivity extends Activity {
     if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
     else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    voice = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS && voice != null) { voice.setLanguage(Locale.UK); voice.setPitch(.75f); voice.setSpeechRate(.92f); } });
 
     FrameLayout all = new FrameLayout(this);
     ImageView face = new ImageView(this);
@@ -53,7 +41,7 @@ public class RingActivity extends Activity {
     int g = Look.dp(this, 20);
     low.setPadding(g, Look.dp(this, 80), g, Look.dp(this, 40));
     low.addView(Look.text(this, "The Chairman is calling", 27, true));
-    line = Look.text(this, Store.meeting(this) ? "Time for your daily meeting" : "He needs you now", 18, false);
+    line = Look.text(this, Store.meeting(this) ? "Time for your daily meeting" : Store.why(this).isEmpty() ? "He needs you now" : Store.why(this), 18, false);
     line.setPadding(0, Look.dp(this, 6), 0, Look.dp(this, 26));
     low.addView(line);
     LinearLayout row = new LinearLayout(this);
@@ -72,34 +60,17 @@ public class RingActivity extends Activity {
     if (Build.VERSION.SDK_INT >= 33) registerReceiver(over, f, RECEIVER_NOT_EXPORTED); else registerReceiver(over, f);
   }
 
+  /** The call goes on inside the app, also over the lock screen. */
   private void answer() {
     Watch.send(this, Watch.STOP);
-    boolean meeting = Store.meeting(this);
-    String words = meeting ? "Gibril, this is the Chairman. It is time for our meeting. I am opening my office. Tap, give me the report, and I will tell you where we stand."
-        : "Gibril, this is the Chairman. I need you now. I am opening my office, tap Answer there and I will tell you everything.";
-    line.setText(meeting ? "I am opening my office. Tap \"Give me the report\" there." : "I need you now. I am opening my office. Tap Answer there.");
-    voice.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-      @Override public void onStart(String id) { }
-      @Override public void onDone(String id) { hand.post(RingActivity.this::office); }
-      @Override public void onError(String id) { hand.post(RingActivity.this::office); }
-    });
-    if (voice.speak(words, TextToSpeech.QUEUE_FLUSH, null, "hello") != TextToSpeech.SUCCESS) hand.postDelayed(this::office, 1500);
-    hand.postDelayed(this::office, 14_000);
-  }
-
-  private void office() {
-    if (left) return;
-    left = true;
-    if (Build.VERSION.SDK_INT >= 26) ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).requestDismissKeyguard(this, null);
-    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Store.APP))); } catch (RuntimeException e) { line.setText("Open the Chairman in Claude."); return; }
+    ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(5);
+    startActivity(CallActivity.open(this, Store.meeting(this) ? CallActivity.MEETING : CallActivity.ANSWER));
     finish();
   }
 
   @Override public void onBackPressed() { }
   @Override protected void onDestroy() {
-    hand.removeCallbacksAndMessages(null);
     unregisterReceiver(over);
-    if (voice != null) { voice.shutdown(); voice = null; }
     super.onDestroy();
   }
 }
