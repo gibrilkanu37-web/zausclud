@@ -67,19 +67,17 @@ shot 6-asleep
 bash .github/test-call.sh "test-$(date +%s)"
 T0=$(date +%s)
 note "call sent"
-RANG=no
-for i in $(seq 1 75); do
-  if adb shell dumpsys activity activities | grep -m1 -E "topResumed|ResumedActivity" | grep -q RingActivity; then RANG=yes; break; fi
-  sleep 8
+RANG=0
+for i in $(seq 1 130); do
+  if adb shell dumpsys activity activities | grep -m1 -E "topResumed|ResumedActivity" | grep -q RingActivity; then
+    RANG=$((RANG + 1))
+    note "ring $RANG after $(( $(date +%s) - T0 )) seconds, heard: $(adb shell run-as $P cat shared_prefs/chairman.xml | grep -oE '"seen">[^<]*' | tr -d '\r')"
+    adb shell dumpsys audio | grep -E "USAGE_NOTIFICATION_RINGTONE" | head -1 | cut -c1-120 >> $O/state.txt
+    if [ $RANG = 1 ]; then shot 7-ringing; tap "Answer"; sleep 20; shot 8-answer; adb shell input keyevent 3; adb shell input keyevent 223; sleep 6; adb shell dumpsys deviceidle force-idle; awake "asleep again:"; else shot 9-ringing-again; break; fi
+  fi
+  sleep 7
 done
-note "rang=$RANG after $(( $(date +%s) - T0 )) seconds"
-awake "while ringing:"
-adb shell dumpsys audio | grep -E "USAGE_NOTIFICATION_RINGTONE" | head -2 >> $O/state.txt
-shot 7-ringing
-tap "Answer"
-sleep 4
-shot 8-answer
 adb logcat -d | grep -E "FATAL|AndroidRuntime|$P" | cut -c1-240 | tail -60 > $O/log.txt
 for f in $O/*.png; do convert "$f" -resize 360x "$f" || true; done
 cat $O/state.txt
-[ "$RANG" = yes ] && [ "$DAILY" = yes ]
+[ "$RANG" = 2 ] && [ "$DAILY" = yes ]
