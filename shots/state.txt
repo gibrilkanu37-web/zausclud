@@ -1,0 +1,32 @@
+== first use
+no button 'CONNECT'
+PASS a wrong code is refused
+PASS home screen is ready
+== his voice
+loudest point of his voice: 15268 of 32767
+PASS his voice makes a sound
+PASS it asks whether he was heard
+== call him
+he spoke 4737 ms after the search for the button began
+PASS Call him speaks at once
+PASS the call is inside the app
+  AudioPlaybackConfiguration piid:127 deviceId:2 type:android.media.AudioTrack u/pid:10148/3106 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null sessionId:137 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=24000}
+PASS typing brings an answer
+PASS the answer is spoken
+PASS writing shows the old talk
+== the test ring, with the phone locked
+PASS the test button rings a locked phone
+PASS Answer speaks the test message
+PASS the test message is on the screen
+== a real ring: locked, deep sleep, app closed
+PASS a real call rings
+it rang after 154 seconds
+PASS the reason is on the screen
+PASS Answer speaks the real message
+PASS the whole message is there without internet
+PASS it is still inside the app
+== a phone without a voice
+voice switched off: com.google.android.tts
+PASS it says that no voice is installed
+PASS the voice check says it too
+PASS no crash

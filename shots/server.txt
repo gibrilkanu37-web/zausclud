@@ -1,0 +1,4 @@
+{'do': 'pair', 'code': 'WRONG99'} -> 403
+{'do': 'pair', 'code': 'GOOD123'} -> 200
+{'do': 'say', 'words': 'I will sell air'} -> 200
+{'do': 'talk'} -> 200
