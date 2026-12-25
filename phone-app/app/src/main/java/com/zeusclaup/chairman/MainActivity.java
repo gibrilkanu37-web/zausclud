@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
   /** He rings every day at the time that Gibril picks here. This needs no internet. */
   private void pickTime() {
     int at = Store.daily(this) < 0 ? 17 * 60 : Store.daily(this);
-    TimePickerDialog d = new TimePickerDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert, (v, h, m) -> { Store.daily(this, h * 60 + m); dailyLabel(); }, at / 60, at % 60, true);
+    TimePickerDialog d = new TimePickerDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert, (v, h, m) -> { Store.daily(this, h * 60 + m); Tick.next(this, Store.EVERY); dailyLabel(); }, at / 60, at % 60, true);
     d.setTitle("When should he ring you every day?");
     d.setButton(DialogInterface.BUTTON_NEUTRAL, "No daily call", (x, w) -> { Store.daily(this, -1); dailyLabel(); });
     d.show();

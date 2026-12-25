@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 /** What the phone remembers: the last call seen, and when a postponed call rings again. */
 final class Store {
   static final String CALLS = "https://raw.githubusercontent.com/gibrilkanu37-web/zausclud/main/phone/call.json";
+  static final String FAST = "https://api.github.com/repos/gibrilkanu37-web/zausclud/contents/phone/call.json?ref=main";
   static final String APP = "https://claude.ai/artifact/TqeboSu1EPK8NDPEughsnn";
   static final long EVERY = 3 * 60_000L;
 
@@ -30,6 +31,15 @@ final class Store {
   static boolean dailyDue(Context c) {
     int at = daily(c), late = minuteNow() - at;
     return at >= 0 && late >= 0 && late < 120 && !today().equals(prefs(c).getString("met", ""));
+  }
+  /** Milliseconds until the next daily meeting that has not been held, or -1. */
+  static long untilDaily(Context c) {
+    int at = daily(c);
+    if (at < 0) return -1;
+    java.util.Calendar k = java.util.Calendar.getInstance(), n = java.util.Calendar.getInstance();
+    k.set(java.util.Calendar.HOUR_OF_DAY, at / 60); k.set(java.util.Calendar.MINUTE, at % 60); k.set(java.util.Calendar.SECOND, 0);
+    if (!k.after(n)) k.add(java.util.Calendar.DAY_OF_YEAR, 1);
+    return k.getTimeInMillis() - n.getTimeInMillis();
   }
   static void met(Context c) { prefs(c).edit().putString("met", today()).apply(); }
   /** What the phone is ringing for: the daily meeting, or something urgent. */

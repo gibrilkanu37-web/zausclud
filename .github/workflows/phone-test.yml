@@ -20,8 +20,9 @@ jobs:
         run: |
           D=phone-app/app/src/main/java/com/zeusclaup/chairman
           sed -i 's#zausclud/main/phone/call.json#zausclud/test-call/call.json#' $D/Store.java
+          sed -i 's#contents/phone/call.json?ref=main#contents/call.json?ref=test-call#' $D/Store.java
           sed -i 's#m.contains("tecno")#true#' $D/MainActivity.java
-          grep -q test-call/call.json $D/Store.java
+          ! grep -E 'zausclud/main/|ref=main' $D/Store.java
           gradle -p phone-app :app:assembleDebug --no-daemon -q
           cp phone-app/app/build/outputs/apk/debug/app-debug.apk Test.apk
           command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)

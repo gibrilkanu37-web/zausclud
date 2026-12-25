@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.PowerManager;
+import android.os.SystemClock;
 
 import org.json.JSONObject;
 
@@ -23,10 +24,12 @@ public class Tick extends BroadcastReceiver {
   static void next(Context c, long in) {
     AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
     PendingIntent pi = PendingIntent.getBroadcast(c, 1, new Intent(c, Tick.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    long at = System.currentTimeMillis() + in;
+    long daily = Store.untilDaily(c);
+    if (daily >= 0) in = Math.min(in, daily + 1_000);
+    long at = SystemClock.elapsedRealtime() + in;
     boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-    if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-    else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+    if (exact) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi);
+    else am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi);
   }
 
   @Override public void onReceive(Context context, Intent intent) {
@@ -45,19 +48,11 @@ public class Tick extends BroadcastReceiver {
     if (again > 0 && System.currentTimeMillis() >= again) { Store.again(c, 0); Watch.ring(c); return; }
     if (Store.dailyDue(c)) { Store.met(c); Store.tries(c, 0); Store.meeting(c, true); Watch.ring(c); return; }
     try {
-      HttpURLConnection h = (HttpURLConnection) new URL(Store.CALLS + "?t=" + System.currentTimeMillis() / 60_000).openConnection();
-      h.setConnectTimeout(9_000);
-      h.setReadTimeout(9_000);
-      h.setUseCaches(false);
-      if (h.getResponseCode() != 200) { Store.checked(c, false); h.disconnect(); return; }
-      ByteArrayOutputStream out = new ByteArrayOutputStream();
-      try (InputStream in = h.getInputStream()) {
-        byte[] b = new byte[1024];
-        int n;
-        while ((n = in.read(b)) > 0 && out.size() < 8192) out.write(b, 0, n);
-      }
-      Store.checked(c, true);
-      JSONObject o = new JSONObject(out.toString("UTF-8"));
+      String page = get(Store.FAST);
+      if (page == null) page = get(Store.CALLS);
+      Store.checked(c, page != null);
+      if (page == null) return;
+      JSONObject o = new JSONObject(page);
       String id = o.optString("id", "none");
       if (id.isEmpty() || id.equals("none") || id.equals(Store.last(c))) return;
       Store.last(c, id);
@@ -68,6 +63,26 @@ public class Tick extends BroadcastReceiver {
     } catch (Exception e) {
       Store.checked(c, false);
     }
+  }
+
+  /** The fast address is at most a minute old but has an hourly limit. The slow one has no limit and can be five minutes old. */
+  private static String get(String address) {
+    HttpURLConnection h = null;
+    try {
+      h = (HttpURLConnection) new URL(address).openConnection();
+      h.setConnectTimeout(6_000);
+      h.setReadTimeout(5_000);
+      h.setUseCaches(false);
+      h.setRequestProperty("Accept", "application/vnd.github.raw+json");
+      if (h.getResponseCode() != 200) return null;
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      try (InputStream in = h.getInputStream()) {
+        byte[] b = new byte[1024];
+        int n;
+        while ((n = in.read(b)) > 0 && out.size() < 8192) out.write(b, 0, n);
+      }
+      return out.toString("UTF-8");
+    } catch (Exception e) { return null; } finally { if (h != null) h.disconnect(); }
   }
 
   private static long time(String s) {
