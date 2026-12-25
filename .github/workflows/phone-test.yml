@@ -1,0 +1,41 @@
+name: Phone app test
+on:
+  push:
+    paths: ['.github/workflows/phone-test.yml', '.github/phone-test.sh', '.github/tap.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the app and a picture tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download phone-app -p Chairman.apk
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+      - name: Let the virtual phone run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          script: bash .github/phone-test.sh
+      - name: Keep the pictures on their own branch
+        run: |
+          git config user.name test
+          git config user.email test@users.noreply.github.com
+          git checkout --orphan test-shots
+          git rm -rqf --cached .
+          git add -f shots
+          git commit -qm "Test pictures"
+          git push -f origin test-shots
