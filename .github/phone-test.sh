@@ -20,7 +20,7 @@ echo "== setup on a TECNO kind of phone" > $O/state.txt
 adb shell am start -W -n $P/.MainActivity
 sleep 6
 shot 1-step4
-tap "Step 4 of 4: stop the phone from closing him"
+tap "Step 4 of 4: keep him running"
 sleep 2
 shot 2-autostart
 tap "IT IS DONE"

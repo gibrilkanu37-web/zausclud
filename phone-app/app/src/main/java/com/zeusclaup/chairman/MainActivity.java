@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
     boolean ready = mayNotify() && mayFill() && mayStayAwake() && mayStart();
     String of = strict() ? " of 4: " : " of 3: ";
     fix.setVisibility(ready ? View.GONE : View.VISIBLE);
-    fix.setText(!mayNotify() ? "Step 1" + of + "let him send notices" : !mayFill() ? "Step 2" + of + "let him fill the screen" : !mayStayAwake() ? "Step 3" + of + "let him reach you while the phone sleeps" : "Step 4" + of + "stop the phone from closing him");
+    fix.setText(!mayNotify() ? "Step 1" + of + "let him send notices" : !mayFill() ? "Step 2" + of + "let him fill the screen" : !mayStayAwake() ? "Step 3" + of + "let him reach you while the phone sleeps" : "Step 4" + of + "keep him running");
     long at = Store.reached(this);
     state.setText(!ready ? "He cannot ring you yet." : at == 0 ? "Opening the line." : "He can ring this phone. Line checked " + (System.currentTimeMillis() - at < 60_000 ? "just now." : DateUtils.getRelativeTimeSpanString(at) + "."));
     hand.postDelayed(this::show, 3_000);

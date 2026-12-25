@@ -1,6 +1,7 @@
 name: Phone app test
 on:
   push:
+    branches-ignore: [main, test-call, test-shots]
     paths: ['phone-app/**', '.github/workflows/phone-test.yml', '.github/phone-test.sh', '.github/tap.py']
   workflow_dispatch:
 permissions:
