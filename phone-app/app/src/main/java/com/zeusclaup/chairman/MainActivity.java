@@ -2,6 +2,7 @@ package com.zeusclaup.chairman;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -66,6 +67,26 @@ public class MainActivity extends Activity {
   private boolean mayFill() { return Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent(); }
   private boolean mayStayAwake() { return ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()); }
 
+  /** TECNO, Infinix and itel phones close apps in the background unless they are on the auto-start list. */
+  private boolean strict() {
+    String m = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(java.util.Locale.ROOT);
+    return m.contains("tecno") || m.contains("infinix") || m.contains("itel") || m.contains("transsion");
+  }
+  private boolean mayStart() { return !strict() || Store.prefs(this).getBoolean("autostart", false); }
+  private void autostart() {
+    new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Last step: auto-start")
+        .setMessage("Your phone closes apps to save power, and then he cannot ring you.\n\n1. Open Phone Master, find Auto-start, and switch on Chairman.\n2. Open your recent apps and lock Chairman there, so that \"clear all\" leaves him alone.\n\nThen come back and tap \"It is done\".")
+        .setPositiveButton("Open Phone Master", (d, w) -> phoneMaster())
+        .setNegativeButton("It is done", (d, w) -> Store.prefs(this).edit().putBoolean("autostart", true).apply()).show();
+  }
+  private void phoneMaster() {
+    for (String p : new String[]{"com.transsion.phonemaster", "com.transsion.phonemanager"}) {
+      Intent i = getPackageManager().getLaunchIntentForPackage(p);
+      if (i != null) try { startActivity(i); return; } catch (RuntimeException ignored) { }
+    }
+    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+  }
+
   /** Asks for one thing at a time, on the phone's own screens. */
   private void step() {
     Uri me = Uri.parse("package:" + getPackageName());
@@ -75,13 +96,15 @@ public class MainActivity extends Activity {
         else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
       } else if (!mayFill()) startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, me));
       else if (!mayStayAwake()) startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, me));
+      else if (!mayStart()) autostart();
     } catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me)); }
   }
 
   private void show() {
-    boolean ready = mayNotify() && mayFill() && mayStayAwake();
+    boolean ready = mayNotify() && mayFill() && mayStayAwake() && mayStart();
+    String of = strict() ? " of 4: " : " of 3: ";
     fix.setVisibility(ready ? View.GONE : View.VISIBLE);
-    fix.setText(!mayNotify() ? "Step 1 of 3: let him send notices" : !mayFill() ? "Step 2 of 3: let him fill the screen" : "Step 3 of 3: let him reach you while the phone sleeps");
+    fix.setText(!mayNotify() ? "Step 1" + of + "let him send notices" : !mayFill() ? "Step 2" + of + "let him fill the screen" : !mayStayAwake() ? "Step 3" + of + "let him reach you while the phone sleeps" : "Step 4" + of + "stop the phone from closing him");
     long at = Store.reached(this);
     state.setText(!ready ? "He cannot ring you yet." : at == 0 ? "Opening the line." : "He can ring this phone. Line checked " + (System.currentTimeMillis() - at < 60_000 ? "just now." : DateUtils.getRelativeTimeSpanString(at) + "."));
     hand.postDelayed(this::show, 3_000);
