@@ -1,0 +1,19 @@
+== setup on a TECNO kind of phone
+button 'Step 4 of 4: keep him running' at 540 1524
+button 'IT IS DONE' at 
+button 'It is done' at 452 1541
+== daily call
+button 'Daily call: off' at 540 1717
+button 'OK' at 888 1730
+button 'Daily call: 17:00' at 540 1717
+daily rang=yes at 17:00:03
+button 'Answer' at 782 2081
+== asleep, locked, app closed
+before the call: mWakefulness=Asleep locked=mDreamingLockscreen=true doze=IDLE
+call sent
+ring 1 after 147 seconds, heard: "seen">test-1798234390|
+  AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.MediaPlayer u/pid:10192/2952 state:started attr:Audi
+button 'Answer' at 782 2081
+asleep again: mWakefulness=Asleep locked=mDreamingLockscreen=true doze=IDLE
+ring 2 after 330 seconds, heard: "seen">bell-20261225-2136|test-1798234390|
+  AudioPlaybackConfiguration piid:135 deviceId:2 type:android.media.MediaPlayer u/pid:10192/2952 state:started attr:Audi
