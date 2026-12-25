@@ -43,6 +43,7 @@ public class Tick extends BroadcastReceiver {
   static void check(Context c) {
     long again = Store.again(c);
     if (again > 0 && System.currentTimeMillis() >= again) { Store.again(c, 0); Watch.ring(c); return; }
+    if (Store.dailyDue(c)) { Store.met(c); Store.tries(c, 0); Store.meeting(c, true); Watch.ring(c); return; }
     try {
       HttpURLConnection h = (HttpURLConnection) new URL(Store.CALLS + "?t=" + System.currentTimeMillis() / 60_000).openConnection();
       h.setConnectTimeout(9_000);
@@ -62,6 +63,7 @@ public class Tick extends BroadcastReceiver {
       Store.last(c, id);
       if (System.currentTimeMillis() - time(o.optString("at")) > 3 * 3_600_000L) return;
       Store.tries(c, 0);
+      Store.meeting(c, false);
       Watch.ring(c);
     } catch (Exception e) {
       Store.checked(c, false);

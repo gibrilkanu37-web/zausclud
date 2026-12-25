@@ -58,7 +58,7 @@ public class Watch extends Service {
 
   static void notifyCall(Context c) {
     channels(c);
-    Notification n = builder(c, "call").setSmallIcon(R.drawable.ic_chair).setContentTitle("The Chairman is calling").setContentText("He needs you now. Tap to answer.")
+    Notification n = builder(c, "call").setSmallIcon(R.drawable.ic_chair).setContentTitle("The Chairman is calling").setContentText(Store.meeting(c) ? "Time for your daily meeting. Tap to answer." : "He needs you now. Tap to answer.")
         .setCategory(Notification.CATEGORY_CALL).setOngoing(true).setPriority(Notification.PRIORITY_MAX).setVisibility(Notification.VISIBILITY_PUBLIC)
         .setContentIntent(screen(c)).setFullScreenIntent(screen(c), true).build();
     ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).notify(CALL, n);

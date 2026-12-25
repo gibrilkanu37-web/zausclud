@@ -4,6 +4,8 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.NotificationManager;
+import android.app.TimePickerDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -26,7 +28,7 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
   private final Handler hand = new Handler(Looper.getMainLooper());
   private TextView state;
-  private Button fix;
+  private Button fix, daily;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -48,7 +50,8 @@ public class MainActivity extends Activity {
     all.addView(state);
     fix = Look.button(this, "Finish the setup", 0xFFC8371E);
     Button test = Look.button(this, "Let him ring now", 0xFF1F8A4C), talk = Look.button(this, "Talk to him", 0xFF3A302B);
-    for (Button x : new Button[]{fix, test, talk}) {
+    daily = Look.button(this, "", 0xFF3A302B);
+    for (Button x : new Button[]{fix, talk, daily, test}) {
       LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, Look.dp(this, 58));
       p.setMargins(0, 0, 0, Look.dp(this, 12));
       all.addView(x, p);
@@ -57,11 +60,22 @@ public class MainActivity extends Activity {
     s.addView(all);
     setContentView(s);
     fix.setOnClickListener(v -> step());
-    test.setOnClickListener(v -> { test.setText("Lock your phone. It rings in 8 seconds"); hand.postDelayed(() -> { Watch.ring(getApplicationContext()); test.setText("Let him ring now"); }, 8_000); });
+    daily.setOnClickListener(v -> pickTime());
+    test.setOnClickListener(v -> { Store.meeting(this, false); test.setText("Lock your phone. It rings in 8 seconds"); hand.postDelayed(() -> { Watch.ring(getApplicationContext()); test.setText("Let him ring now"); }, 8_000); });
     talk.setOnClickListener(v -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Store.APP))); } catch (RuntimeException ignored) { } });
     Watch.listen(this);
     Tick.next(this, 2_000);
   }
+
+  /** He rings every day at the time that Gibril picks here. This needs no internet. */
+  private void pickTime() {
+    int at = Store.daily(this) < 0 ? 17 * 60 : Store.daily(this);
+    TimePickerDialog d = new TimePickerDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert, (v, h, m) -> { Store.daily(this, h * 60 + m); dailyLabel(); }, at / 60, at % 60, true);
+    d.setTitle("When should he ring you every day?");
+    d.setButton(DialogInterface.BUTTON_NEUTRAL, "No daily call", (x, w) -> { Store.daily(this, -1); dailyLabel(); });
+    d.show();
+  }
+  private void dailyLabel() { daily.setText(Store.daily(this) < 0 ? "Daily call: off" : "Daily call: " + Store.clock(Store.daily(this))); }
 
   private boolean mayNotify() { return Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED; }
   private boolean mayFill() { return Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager.class).canUseFullScreenIntent(); }
@@ -110,6 +124,6 @@ public class MainActivity extends Activity {
     hand.postDelayed(this::show, 3_000);
   }
 
-  @Override protected void onResume() { super.onResume(); show(); }
+  @Override protected void onResume() { super.onResume(); dailyLabel(); show(); }
   @Override protected void onPause() { hand.removeCallbacksAndMessages(null); super.onPause(); }
 }

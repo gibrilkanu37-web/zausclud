@@ -21,5 +21,23 @@ final class Store {
     if (ok) e.putLong("reached", System.currentTimeMillis());
     e.apply();
   }
+  /** The daily meeting, in minutes after midnight. -1 means off. */
+  static int daily(Context c) { return prefs(c).getInt("daily", -1); }
+  static void daily(Context c, int minutes) {
+    boolean past = minutes >= 0 && minutes <= minuteNow();
+    prefs(c).edit().putInt("daily", minutes).putString("met", past ? today() : "").apply();
+  }
+  static boolean dailyDue(Context c) {
+    int at = daily(c), late = minuteNow() - at;
+    return at >= 0 && late >= 0 && late < 120 && !today().equals(prefs(c).getString("met", ""));
+  }
+  static void met(Context c) { prefs(c).edit().putString("met", today()).apply(); }
+  /** What the phone is ringing for: the daily meeting, or something urgent. */
+  static boolean meeting(Context c) { return prefs(c).getBoolean("meeting", false); }
+  static void meeting(Context c, boolean yes) { prefs(c).edit().putBoolean("meeting", yes).apply(); }
+  static String clock(int minutes) { return String.format(java.util.Locale.UK, "%02d:%02d", minutes / 60, minutes % 60); }
+  private static int minuteNow() { java.util.Calendar k = java.util.Calendar.getInstance(); return k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE); }
+  private static String today() { return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.UK).format(new java.util.Date()); }
+
   static long reached(Context c) { return prefs(c).getLong("reached", 0); }
 }

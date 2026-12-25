@@ -53,7 +53,7 @@ public class RingActivity extends Activity {
     int g = Look.dp(this, 20);
     low.setPadding(g, Look.dp(this, 80), g, Look.dp(this, 40));
     low.addView(Look.text(this, "The Chairman is calling", 27, true));
-    line = Look.text(this, "He needs you now", 18, false);
+    line = Look.text(this, Store.meeting(this) ? "Time for your daily meeting" : "He needs you now", 18, false);
     line.setPadding(0, Look.dp(this, 6), 0, Look.dp(this, 26));
     low.addView(line);
     LinearLayout row = new LinearLayout(this);
@@ -74,8 +74,10 @@ public class RingActivity extends Activity {
 
   private void answer() {
     Watch.send(this, Watch.STOP);
-    String words = "Gibril, this is the Chairman. I need you now. I am opening my office, tap Answer there and I will tell you everything.";
-    line.setText("I need you now. I am opening my office. Tap Answer there.");
+    boolean meeting = Store.meeting(this);
+    String words = meeting ? "Gibril, this is the Chairman. It is time for our meeting. I am opening my office. Tap, give me the report, and I will tell you where we stand."
+        : "Gibril, this is the Chairman. I need you now. I am opening my office, tap Answer there and I will tell you everything.";
+    line.setText(meeting ? "I am opening my office. Tap \"Give me the report\" there." : "I need you now. I am opening my office. Tap Answer there.");
     voice.setOnUtteranceProgressListener(new UtteranceProgressListener() {
       @Override public void onStart(String id) { }
       @Override public void onDone(String id) { hand.post(RingActivity.this::office); }

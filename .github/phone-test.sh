@@ -28,6 +28,32 @@ tap "IT IS DONE"
 sleep 6
 shot 3-ready
 
+echo "== daily call" >> $O/state.txt
+adb root; sleep 3; adb wait-for-device
+adb shell settings put global auto_time 0
+adb shell date -u "$(date -u +%m%d)1658$(date -u +%Y).30"
+tap "Daily call: off"
+sleep 2
+shot 4-pick-time
+tap "OK"
+sleep 2
+tap "Daily call: 17:00"
+sleep 1
+adb shell input keyevent 4
+T0=$(date +%s)
+DAILY=no
+for i in $(seq 1 60); do
+  if adb shell dumpsys activity activities | grep -m1 -E "topResumed|ResumedActivity" | grep -q RingActivity; then DAILY=yes; break; fi
+  [ $i = 2 ] && adb shell input keyevent 223
+  sleep 5
+done
+note "daily rang=$DAILY at $(adb shell date +%H:%M:%S | tr -d '\r')"
+shot 5-daily
+tap "In 30 minutes"
+sleep 2
+adb shell date -u "$(date -u +%m%d%H%M%Y.%S)"
+adb shell input keyevent 224; adb shell input swipe 500 1800 500 400 300; adb shell input text 1234; adb shell input keyevent 66; sleep 2
+
 echo "== asleep, locked, app closed" >> $O/state.txt
 adb shell input keyevent 3
 sleep 2
@@ -37,7 +63,7 @@ adb shell input keyevent 223
 sleep 6
 adb shell dumpsys deviceidle force-idle
 awake "before the call:"
-shot 4-asleep
+shot 6-asleep
 bash .github/test-call.sh "test-$(date +%s)"
 T0=$(date +%s)
 note "call sent"
@@ -49,11 +75,11 @@ done
 note "rang=$RANG after $(( $(date +%s) - T0 )) seconds"
 awake "while ringing:"
 adb shell dumpsys audio | grep -E "USAGE_NOTIFICATION_RINGTONE" | head -2 >> $O/state.txt
-shot 5-ringing
+shot 7-ringing
 tap "Answer"
 sleep 4
-shot 6-answer
+shot 8-answer
 adb logcat -d | grep -E "FATAL|AndroidRuntime|$P" | cut -c1-240 | tail -60 > $O/log.txt
 for f in $O/*.png; do convert "$f" -resize 360x "$f" || true; done
 cat $O/state.txt
-[ "$RANG" = yes ]
+[ "$RANG" = yes ] && [ "$DAILY" = yes ]
