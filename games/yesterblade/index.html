@@ -33,6 +33,21 @@ button:focus-visible,a:focus-visible{outline:3px solid #c8321f;outline-offset:3p
 #tools button{width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer;padding:11px}
 #tools svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #pause{justify-content:center;background:rgba(241,230,210,.93)}
+@media (orientation:landscape) and (max-height:560px){
+.card{padding:14px 24px}
+#title{align-items:flex-start;justify-content:center;gap:10px;text-align:left;padding-left:max(28px,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(241,230,210,.96) 40%,rgba(241,230,210,0) 58%)}
+#title>*{width:38vw;max-width:360px}
+#title .low{margin:0!important;width:38vw}
+#title h1{font-size:clamp(34px,6.4vw,54px)}
+#title p,#over p{font-size:15px;text-wrap:wrap}
+#title p.small,#over p.small{font-size:13px}
+.go{min-height:48px;margin-top:12px}
+#over .big{font-size:28px}
+#over .n{margin:8px 0 0}
+#over .n b{font-size:26px}
+.alt{margin-top:0}
+.small{margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -77,11 +92,11 @@ const PAL = [
   {sky:"#ecdfa9",sun:"#d9512c",hill:"#d3c07c",ink:"#211d12",ghost:"#3f4d8c",lamp:"#c23a1c"}
 ];
 const store = { get(k){ try { return +localStorage.getItem(k) || 0 } catch(e){ return 0 } }, set(k,v){ try { localStorage.setItem(k, v) } catch(e){} } };
-let vw, vh, dpr, sc, ox, oy;
+let vw, vh, dpr, sc, ox, oy, wide = false, bgKey = "";
 function size(){
   dpr = Math.min(2, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
   cv.width = vw * dpr; cv.height = vh * dpr;
-  sc = Math.min(vw / W, vh / H); ox = (vw - W * sc) / 2; oy = (vh - H * sc) / 2;
+  sc = Math.min(vw / W, vh / H); wide = vw > vh && vh <= 560; ox = (vw - W * sc) / 2; oy = (vh - H * sc) / 2; bgKey = "";
 }
 addEventListener("resize", size); size();
 
@@ -189,25 +204,30 @@ function step(dt){
 
 /* ---------- drawing ---------- */
 const grain = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), d = x.createImageData(128,128); for (let i = 0; i < d.data.length; i += 4){ d.data[i] = 60; d.data[i+1] = 45; d.data[i+2] = 30; d.data[i+3] = Math.random()*17; } x.putImageData(d,0,0); return c })();
-let grainP = null;
+const bg = document.createElement("canvas"), bx = bg.getContext("2d");
+function paintGround(X){   // hills, strokes and paper grain are drawn once a day and then reused
+  bg.width = cv.width; bg.height = cv.height; bx.setTransform(dpr*sc,0,0,dpr*sc,dpr*X,dpr*oy);
+  const x0 = -X/sc, x1 = (vw - X)/sc; bx.fillStyle = pal.hill;
+  for (const [base,amp,fr,al] of [[262,34,.012,.55],[318,24,.019,1]]){
+    bx.globalAlpha = al; bx.beginPath(); bx.moveTo(x0,H+oy/sc);
+    for (let x = x0; x <= x1 + 8; x += 8) bx.lineTo(x, base - Math.abs(Math.sin(x*fr + base))*amp - Math.sin(x*fr*2.7)*amp*.3);
+    bx.lineTo(x1,H+oy/sc); bx.fill();
+  }
+  bx.globalAlpha = .13; bx.strokeStyle = pal.ink; bx.lineWidth = 1.2;
+  for (let i = 0; i < 9; i++){ const y = 350 + i*i*3.4; bx.beginPath(); bx.moveTo(40 + (i*97)%160, y); bx.lineTo(140 + (i*97)%160 + i*9, y); bx.stroke(); }
+  bx.globalAlpha = 1; bx.setTransform(dpr,0,0,dpr,0,0); bx.fillStyle = bx.createPattern(grain,"repeat"); bx.fillRect(0,0,vw,vh);
+}
 function backdrop(c){
-  g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle = c ? "#14121a" : pal.sky; g.fillRect(0,0,vw,vh);
+  const X = sceneX(), key = pal.sky + X;
+  g.setTransform(1,0,0,1,0,0); g.fillStyle = c ? "#14121a" : pal.sky; g.fillRect(0,0,cv.width,cv.height);
   if (c) return;
-  g.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
+  if (bgKey !== key){ bgKey = key; paintGround(X); }
+  g.setTransform(dpr*sc,0,0,dpr*sc,dpr*X,dpr*oy);
   const f = started && mode !== "title" ? clamp(t / dayLen,0,1) : 0;
   g.fillStyle = pal.sun; g.beginPath(); g.arc(285, (mode === "title" ? 212 : 168) + f*150, 62, 0, 7); g.fill();
-  const x0 = -ox/sc, x1 = W + ox/sc;
-  g.fillStyle = pal.hill;
-  for (const [base,amp,fr,al] of [[262,34,.012,.55],[318,24,.019,1]]){
-    g.globalAlpha = al; g.beginPath(); g.moveTo(x0,H+oy/sc);
-    for (let x = x0; x <= x1 + 8; x += 8) g.lineTo(x, base - Math.abs(Math.sin(x*fr + base))*amp - Math.sin(x*fr*2.7)*amp*.3);
-    g.lineTo(x1,H+oy/sc); g.fill();
-  }
-  g.globalAlpha = 1; g.strokeStyle = pal.ink; g.globalAlpha = .13; g.lineWidth = 1.2;
-  for (let i = 0; i < 9; i++){ const y = 350 + i*i*3.4; g.beginPath(); g.moveTo(40 + (i*97)%160, y); g.lineTo(140 + (i*97)%160 + i*9, y); g.stroke(); }
-  g.globalAlpha = 1; g.setTransform(dpr,0,0,dpr,0,0);
-  grainP = grainP || g.createPattern(grain,"repeat"); g.fillStyle = grainP; g.fillRect(0,0,vw,vh);
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
 }
+const sceneX = () => wide && mode === "title" ? vw*.73 - W*sc/2 : ox;
 function ribbon(pts, col, w){
   g.strokeStyle = col; g.lineCap = g.lineJoin = "round";
   for (let i = 1; i < pts.length; i++){ g.lineWidth = w*(1 - i/pts.length*.45); g.beginPath(); g.moveTo(pts[i-1].x,pts[i-1].y); g.lineTo(pts[i].x,pts[i].y); g.stroke(); }
@@ -250,7 +270,7 @@ let clock = 0;
 function draw(dt){
   const dark = flash > 0; backdrop(dark);
   const qx = (Math.random()-.5)*shake, qy = (Math.random()-.5)*shake;
-  g.setTransform(dpr*sc,0,0,dpr*sc,dpr*(ox + qx*sc),dpr*(oy + qy*sc));
+  g.setTransform(dpr*sc,0,0,dpr*sc,dpr*(sceneX() + qx*sc),dpr*(oy + qy*sc));
   if (!dark) for (const p of petals){ g.fillStyle = pal.lamp; g.globalAlpha = .4; g.beginPath(); g.ellipse(p.x + Math.sin(clock + p.p)*14, p.y, 3.4, 1.7, clock + p.p, 0, 7); g.fill(); } g.globalAlpha = 1;
   if (mode === "title"){ // the idea of the game in one picture
     const k = (clock % 3) / 3, hot = k > .55 && k < .75;
