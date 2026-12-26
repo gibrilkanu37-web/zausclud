@@ -88,14 +88,14 @@ addEventListener("resize", size); size();
 /* ---------- state ---------- */
 let dayLen = 16, mode = "title", day = 1, score = 0, hearts = 3, best = store.get("yb_best"), past = [], pal = PAL[0];
 let P, ghosts, lamps, rec, t, started, acc = 0, slow = 1, focus = 1, aim = null, fx = [], bits = [], petals = [], shake = 0, stop = 0, flash = 0, banner = 0, nightHit = 0, says = [];
-const STARTS = [[200,500],[70,185],[330,350],[200,170],[70,440],[330,185],[70,320],[330,490]];
+const STARTS = [[200,500],[70,185],[330,350],[200,192],[70,440],[330,185],[70,320],[330,490]];
 const dist = (a,b,c,d) => Math.hypot(a - c, b - d), clamp = (v,a,b) => v < a ? a : v > b ? b : v;
 function segD(px,py,s){ const dx = s.x1 - s.x0, dy = s.y1 - s.y0, l = dx*dx + dy*dy; const u = l ? clamp(((px-s.x0)*dx + (py-s.y0)*dy)/l,0,1) : 0; return Math.hypot(px - s.x0 - u*dx, py - s.y0 - u*dy); }
 for (let i = 0; i < 16; i++) petals.push({x:Math.random()*W, y:Math.random()*H, v:12+Math.random()*16, p:Math.random()*6});
 
 function newScarf(x,y){ return Array.from({length:9}, () => ({x, y})) }
 function setDay(){
-  const s = STARTS[(day - 1) % STARTS.length];
+  const s0 = STARTS[(day - 1) % STARTS.length], lap = Math.floor((day - 1) / STARTS.length) % 4, s = [s0[0] + lap*(s0[0] > 150 ? -34 : 34), s0[1] + lap*(s0[1] > 330 ? -30 : 30)];
   pal = PAL[(day - 1) % PAL.length];
   P = {x:s[0], y:s[1], dir: s[0] > W/2 ? -1 : 1, dash:null, rest:0, safe:.5, scarf:newScarf(s[0],s[1]-24)};
   rec = {day, x:s[0], y:s[1], cuts:[], end:0};
