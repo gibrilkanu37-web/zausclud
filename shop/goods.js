@@ -2,7 +2,7 @@
 // pay: a payment link for the whole shop. While it is empty the page asks for an order first.
 // Each thing on sale: id, name, price (US dollars), days, what (one or two sentences), get (short list), pic, sample (one line on what the picture is).
 window.SHOP = {
-  email: "",
+  email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
     { id: "flyer", name: "Flyer or poster", price: 15, days: "2 days", pic: "img/flyer.jpg",
