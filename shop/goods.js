@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "gate", name: "School fees register with a gate list", price: 110, days: "1 day", pic: "img/gate.jpg", playText: "Try it now",
+      play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/gate-list/index.html",
+      what: "For private schools. See who has paid and who still owes, stop one payment reference being used twice, and print the list for the gate on the first morning of term.",
+      get: ["Your school's name, colour and payment line", "Numbered receipts, WhatsApp reminders, a total for each day", "Works without internet. Pupils' names stay on your own device", "Paid once, with no charge per pupil. NLe 2,500 if you pay in Freetown"],
+      sample: "Sample. The school and pupils are invented. Other schools may license it too." },
     { id: "leaving", name: "Leaving pay calculator for employers in Sierra Leone", price: 150, days: "1 day", pic: "img/leaving.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/january-2027/index.html",
       what: "The Finance Act 2027 brings a new end-of-service formula. This page shows what an employer owes one worker or a whole staff list, and compares the 2026 and 2027 payslips.",

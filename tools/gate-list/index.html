@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gate List: school fees register</title>
+<meta name="description" content="Who has paid, who still owes, and a printed list for the gate on the first morning of term. Works without internet.">
+<script>
+/* ===== THE ONLY PART THAT CHANGES FOR EACH SCHOOL ===== */
+window.SITE = {
+  school: "Hill Station Star Academy",   // invented, for the sample
+  address: "Freetown",
+  phone: "",                             // printed on receipts
+  colour: "#1e3a7b",
+  currency: "NLe",
+  countryCode: "232",                    // turns 076 123456 into a WhatsApp number
+  payTo: "",                             // one line for reminders, for example "Orange Money 07x xxx xxx, reference: pupil's name"
+  sample: true                           // false for a school's own copy: starts empty, no sample notice
+};
+/* ====================================================== */
+</script>
+<style>
+:root{--c:#1e3a7b;--ink:#1b2130;--mute:#596174;--line:#d5dbe8;--bg:#f4f6fb;--red:#b3261e;--redbg:#fdeceb;--ok:#17633f;--okbg:#e6f4ec}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 64px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header strong{font-size:19px;color:var(--c)}
+header span{color:var(--mute);font-size:15px}
+.sample{background:#fff4d9;color:#6a4300;padding:12px 14px;border-radius:8px;margin:12px 0 0;font-size:15px}
+.sample button{margin-top:8px}
+h1{font-size:clamp(30px,8vw,46px);line-height:1.08;letter-spacing:-.02em;margin:22px 0 4px;font-variant-numeric:tabular-nums}
+.sub{margin:0 0 16px;color:var(--mute)}
+h2{font-size:20px;margin:26px 0 8px}
+nav{display:flex;border-bottom:2px solid var(--line);margin:16px 0 0}
+nav button{flex:1;min-height:48px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-weight:600;color:var(--mute);cursor:pointer;padding:0 4px}
+nav button[aria-selected=true]{color:var(--c);border-color:var(--c)}
+input,select,textarea{width:100%;padding:11px 12px;font:inherit;border:1px solid #8f99ae;border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:150px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+label small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+label input,label select,label textarea{margin-top:5px;font-weight:400}
+.btn{min-height:46px;padding:0 18px;border:1px solid var(--c);border-radius:6px;background:var(--c);color:#fff;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.b2{background:#fff;color:var(--c)}
+.btn.warn{border-color:var(--red);color:var(--red);background:#fff}
+button:focus-visible,a:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid var(--c);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}}
+.book{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.p{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;padding:11px 14px;cursor:pointer;border-left:4px solid var(--ok)}
+.p.owes{border-left-color:var(--red)}
+.p:last-child{border-bottom:0}
+.p:hover{background:#f7f9fe}
+.p b{font-weight:650;overflow-wrap:anywhere}
+.p small{color:var(--mute);font-size:15px}
+.p .s{font-weight:700;color:var(--ok);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.p.owes .s{color:var(--red)}
+.p .r{text-align:right}
+.none{padding:22px 14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--mute);font-weight:600}
+@media(max-width:420px){th,td{padding:10px 5px;font-size:15px}th{font-size:13px}}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);color:var(--ink)}
+dialog::backdrop{background:rgba(20,27,45,.55)}
+.d{padding:18px}
+.d h2{margin:0;font-size:23px;overflow-wrap:anywhere}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.x{border:0;background:none;font:inherit;font-weight:650;color:var(--c);min-height:44px;padding:0 6px;cursor:pointer}
+.owing{font-size:25px;font-weight:700;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+.err{color:var(--red);background:var(--redbg);font-weight:600;padding:10px 12px;border-radius:6px;margin:0 0 12px}
+.good{color:var(--ok);background:var(--okbg);font-weight:600;padding:10px 12px;border-radius:6px;margin:0 0 12px}
+.err:empty,.good:empty{display:none}
+.pay{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:10px 0;font-size:16px}
+.pay.void{color:var(--mute)}
+.pay.void .t{text-decoration:line-through}
+.pay button{border:0;background:none;color:var(--c);font:inherit;font-weight:600;min-height:40px;cursor:pointer;padding:0 4px}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+#paper{display:none}
+@media print{
+ body{background:#fff;font-size:12pt}
+ main,dialog{display:none!important}
+ #paper{display:block;color:#000}
+ #paper td,#paper th{white-space:nowrap}#paper td:first-child{white-space:normal}
+ #paper h1{font-size:20pt;margin:0}
+ #paper h2{font-size:14pt;margin:14pt 0 4pt;break-after:avoid}
+ #paper table{font-size:11pt}
+ #paper th,#paper td{padding:4pt 6pt;border-bottom:1px solid #999;color:#000}
+ #paper tr{break-inside:avoid}
+ #paper .rc{max-width:135mm;border:1.5pt solid #000;padding:8mm}
+ #paper .amt{font-size:22pt;font-weight:700;margin:4mm 0}
+ #paper p{margin:2mm 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong id="school"></strong><span id="term"></span></header>
+<div class="sample" id="sample" hidden>This is a sample. The school and every pupil are invented. Try anything.<br><button class="btn b2" id="wipe">Clear it and try your own names</button></div>
+<h1 id="head"></h1>
+<p class="sub" id="sub"></p>
+<nav role="tablist">
+<button role="tab" data-t="list" id="tb-list" aria-controls="list" aria-selected="true">Pupils</button>
+<button role="tab" data-t="add" id="tb-add" aria-controls="add" aria-selected="false">Add</button>
+<button role="tab" data-t="money" id="tb-money" aria-controls="money" aria-selected="false">Money</button>
+<button role="tab" data-t="setup" id="tb-setup" aria-controls="setup" aria-selected="false">Setup</button>
+</nav>
+<p class="err" id="saveErr" role="alert" style="margin-top:12px"></p>
+
+<section id="list" role="tabpanel" aria-labelledby="tb-list">
+<div class="tools">
+<input id="q" type="search" placeholder="Find a pupil or phone" aria-label="Find a pupil or phone">
+<select id="fc" aria-label="Class"></select>
+<select id="fs" aria-label="Show"><option value="">Everyone</option><option value="owes">Owing</option><option value="clear">Clear</option><option value="left">Left school</option></select>
+</div>
+<div class="row" style="margin-bottom:12px"><button class="btn" id="gate">Print the gate list</button></div>
+<div class="book" id="rows"></div>
+</section>
+
+<section id="add" role="tabpanel" aria-labelledby="tb-add" hidden>
+<h2>Paste your class list</h2>
+<label>One pupil on each line: name, class, parent's phone, amount still owed from before
+<small>Copy the columns straight from Excel, or type them with commas. Phone and old balance can be left out.</small>
+<textarea id="paste" placeholder="Aminata Sample, Class 3, 076 000 001, 250"></textarea></label>
+<p class="err" id="addErr" role="alert"></p><p class="good" id="addOk" role="status"></p>
+<button class="btn" id="addBtn">Add these pupils</button>
+</section>
+
+<section id="money" role="tabpanel" aria-labelledby="tb-money" hidden>
+<h2>By class, this term</h2><div class="wrap"><table><thead><tr><th>Class</th><th>Pupils</th><th>Clear</th><th class="cur">Paid</th><th class="cur">Owed</th></tr></thead><tbody id="mc"></tbody></table></div>
+<h2>One day's money</h2><label>Day<input id="day" type="date"></label><div class="wrap"><table><thead><tr><th>Paid by</th><th>Payments</th><th class="cur">Amount</th></tr></thead><tbody id="mm"></tbody></table></div>
+<p class="sub" style="margin-top:8px">Compare each line with that day's bank slips, wallet messages and cash box.</p>
+<div class="wrap"><table><thead><tr><th>Pupil</th><th>Receipt</th><th class="cur">Amount</th></tr></thead><tbody id="mt"></tbody></table></div>
+<div class="row" style="margin-top:16px"><button class="btn b2" id="csv">Save as a spreadsheet</button></div>
+</section>
+
+<section id="setup" role="tabpanel" aria-labelledby="tb-setup" hidden>
+<h2>Term</h2>
+<label>Name of this term<input id="sTerm" maxlength="60"></label>
+<h2>Fee for each class, this term</h2>
+<div id="fees"></div>
+<h2>Keep it safe</h2>
+<p class="sub">Everything is kept in this browser on this device and nowhere else. Save a backup every evening and keep a copy on another device. Anyone who can open this device can read it, so lock the screen.</p>
+<div class="row"><button class="btn" id="backup">Save a backup</button><label class="btn b2" style="margin:0;cursor:pointer" for="restore">Open a backup</label><input id="restore" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></div>
+<p class="good" id="setOk" role="status" style="margin-top:12px"></p><p class="err" id="setErr" role="alert" style="margin-top:12px"></p>
+<h2>Next term</h2>
+<p class="sub">What each pupil owes is carried forward, the new fee is added, and old receipts stay in the pupil's record.</p>
+<label>Name of the next term<input id="nTerm" maxlength="60" placeholder="Third term 2026/2027"></label>
+<button class="btn b2" id="next">Start the next term</button>
+</section>
+<footer id="foot"></footer>
+</main>
+<dialog id="dlg" aria-labelledby="dn"><div class="d" id="dbody"></div></dialog>
+<div id="paper"></div>
+<script>
+(function(){
+"use strict";
+var S=window.SITE,$=function(i){return document.getElementById(i)},KEY="gatelist:"+(S.sample?"sample":S.school);
+document.documentElement.style.setProperty("--c",S.colour);
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+// amounts are whole cents
+function toC(s){s=String(s==null?"":s).replace(/nle|le|,|\s/gi,"");if(!/^\d+(\.\d{1,2})?$/.test(s))return null;var v=Math.round(parseFloat(s)*100);return v>1e11?null:v}
+function m(c){var n=Math.abs(c)/100;return(c<0?"-":"")+S.currency+" "+n.toLocaleString("en-GB",{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2})}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function nice(d){var a=d.split("-");return +a[2]+" "+["January","February","March","April","May","June","July","August","September","October","November","December"][a[1]-1]+" "+a[0]}
+var WAYS=["Orange Money","Afrimoney","Bank","Cash","Other"];
+var st;
+function blank(){return{v:1,term:"Second term 2026/2027",no:1,id:1,fees:{},pupils:[],pays:[]}}
+function sample(){
+ var s=blank();s.fees={"Nursery 2":130000,"Class 1":150000,"Class 3":150000,"Class 6":230000};
+ var n=["Aminata Bangura|Nursery 2","Ibrahim Conteh|Nursery 2","Mariama Jalloh|Nursery 2","Samuel Cole|Nursery 2","Fatmata Sesay|Class 1","Mohamed Koroma|Class 1","Isata Turay|Class 1","Joseph Lebbie|Class 1","Hawa Mansaray|Class 1","Abu Kargbo|Class 3","Kadiatu Fofanah|Class 3","Daniel Johnson|Class 3","Zainab Barrie|Class 3","Alhaji Dumbuya|Class 3","Adama Kallon|Class 6","Peter Macauley|Class 6","Memunatu Bah|Class 6","Sorie Thoronka|Class 6"];
+ n.forEach(function(l,i){var a=l.split("|");s.pupils.push({id:s.id++,n:a[0],c:a[1],ph:"",bf:i===5?40000:i===12?75000:0})});
+ [[1,130000,0],[2,130000,2],[4,60000,0],[5,150000,2],[6,100000,3],[7,150000,1],[9,150000,0],[10,150000,0],[11,75000,3],[12,150000,2],[14,150000,0],[15,230000,2],[16,115000,0],[17,230000,1]].forEach(function(p,i){
+  s.pays.push({r:s.no++,p:p[0],a:p[1],w:WAYS[p[2]],ref:p[2]===3?"":"SAMPLE"+(4100+i*37),d:i>10?today():"2026-12-"+(14+i%5),t:s.term})});
+ return s}
+function good(o){
+ if(!o||o.v!==1||typeof o.term!=="string"||!Array.isArray(o.pupils)||!Array.isArray(o.pays)||!o.fees||typeof o.fees!=="object")return false;
+ var int=function(x){return typeof x==="number"&&isFinite(x)&&Math.floor(x)===x},ids={};
+ if(!int(o.no)||!int(o.id))return false;
+ return Object.keys(o.fees).every(function(k){return int(o.fees[k])&&o.fees[k]>=0})&&
+ o.pupils.every(function(p){var ok=p&&int(p.id)&&p.id<o.id&&!ids[p.id]&&typeof p.n==="string"&&typeof p.c==="string"&&int(p.bf)&&(p.sf==null||int(p.sf));if(ok)ids[p.id]=1;return ok})&&
+ o.pays.every(function(p){return p&&int(p.r)&&p.r<o.no&&int(p.a)&&ids[p.p]&&typeof p.t==="string"&&/^\d{4}-\d\d-\d\d$/.test(p.d)})}
+var broken=false;
+function read(){var raw=null;try{raw=localStorage.getItem(KEY);if(!raw)return null;var o=JSON.parse(raw);if(good(o))return o}catch(e){}if(raw)broken=true;return null}
+function load(){st=read()||(S.sample?sample():blank())}
+// every change goes through here: take the newest copy first (another tab may have written), change it, save it, or undo it
+function commit(fn){
+ if(broken)return"The saved register could not be read, so nothing is being saved over it. Open your last backup under Setup.";
+ var old=JSON.stringify(st),now=read();if(now)st=now;
+ var e=fn();if(e){return e}st.at=Date.now();
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(x){st=JSON.parse(old);return"Not saved. This browser is refusing to keep the data. Try another browser, or free some space on the device."}
+ broken=false;$("saveErr").textContent="";return""}
+window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null){var o=read();if(o){st=o;draw()}}});
+function live(p){return p.t===st.term&&!p.x}
+function paid(id){return st.pays.reduce(function(s,p){return s+(p.p===id&&live(p)?p.a:0)},0)}
+function fee(p){return p.g&&p.g!==st.term?0:p.sf!=null?p.sf:(st.fees[p.c]||0)}
+function unset(p){return!p.g&&p.sf==null&&st.fees[p.c]==null}
+function here(){return st.pupils.filter(function(p){return!p.g})}
+function bal(p){return p.bf+fee(p)-paid(p.id)}
+function classes(){var o={};here().forEach(function(p){o[p.c]=1});Object.keys(st.fees).forEach(function(c){o[c]=1});return Object.keys(o).sort(function(a,b){var r=function(c){return/^(day|cr|baby)/i.test(c)?0:/^(pre|nur|kg|kin)/i.test(c)?1:/^(class|prim|p\s?\d)/i.test(c)?2:/^j/i.test(c)?3:/^s/i.test(c)?4:5};return r(a)-r(b)||a.localeCompare(b,"en",{numeric:true})})}
+function byName(a,b){return a.n.localeCompare(b.n)}
+function wa(ph){var d=String(ph||"").split(/[\/;&,]|\bor\b/i)[0].replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);if(d[0]==="0")d=S.countryCode+d.slice(1);else if(d.length===8)d=S.countryCode+d;return d.length>=10&&d.length<=15?d:""}
+function state(p){if(unset(p))return"Fee not set";var b=bal(p);return b>0?"Owes "+m(b):b<0?"Credit "+m(-b):"Clear"}
+function noFee(){return classes().filter(function(c){return here().some(function(p){return p.c===c&&unset(p)})})}
+
+function draw(keep){
+ $("school").textContent=S.school;$("term").textContent=st.term;
+ var H=here(),owe=0,no=0,clear=0;H.forEach(function(p){var b=bal(p);if(b>0){owe+=b;no++}else if(!unset(p))clear++});
+ var nf=noFee();
+ $("head").textContent=!H.length?"Start with your class list":nf.length?"Set a fee for "+nf[0]:clear+" of "+H.length+" may walk in";
+ $("sub").textContent=!H.length?"Paste the names under Add. Then set the fee for each class.":nf.length?"Open Setup. The gate list can be printed once every class has a fee. Write 0 if a class pays nothing.":owe?no+" still "+(no===1?"owes ":"owe ")+m(owe)+" in all.":"Nobody owes anything.";
+ var cs=classes(),f=$("fc").value;$("fc").innerHTML='<option value="">All classes</option>'+cs.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+"</option>"}).join("");$("fc").value=cs.indexOf(f)>=0?f:"";
+ rows();money();if(!keep)fees()}
+function rows(){
+ var q=$("q").value.trim().toLowerCase(),c=$("fc").value,s=$("fs").value,dq=q.replace(/\D/g,"");
+ var l=st.pupils.filter(function(p){var o=bal(p)>0;return(s==="left")===!!p.g&&(!c||p.c===c)&&(!s||s==="left"||(s==="owes"?o:!o&&!unset(p)))&&(!q||p.n.toLowerCase().indexOf(q)>=0||(dq.length>3&&String(p.ph||"").replace(/\D/g,"").indexOf(dq)>=0))}).sort(byName);
+ $("rows").innerHTML=l.map(function(p){var b=bal(p);return'<button class="p'+(b>0||unset(p)?" owes":"")+'" data-id="'+p.id+'"><b>'+esc(p.n)+'</b><span class="s">'+esc(state(p))+"</span><small>"+esc(p.c)+'</small><small class="r">Paid '+esc(m(paid(p.id)))+"</small></button>"}).join("")||'<div class="none">'+(st.pupils.length?"No pupil matches. Change the search or the class.":"No pupils yet. Open Add and paste your list.")+"</div>"}
+function num(c){return m(c).replace(S.currency+" ","")}
+function sum(l){return l.reduce(function(s,p){return s+p.a},0)}
+function money(){
+ var tp=0,to=0,tc=0,n=0;
+ $("mc").innerHTML=classes().map(function(c){var l=here().filter(function(p){return p.c===c}),a=0,o=0,k=0;l.forEach(function(p){a+=paid(p.id);var b=bal(p);if(b>0)o+=b;else if(!unset(p))k++});tp+=a;to+=o;tc+=k;n+=l.length;return"<tr><td>"+esc(c)+"</td><td>"+l.length+"</td><td>"+k+"</td><td>"+esc(num(a))+"</td><td>"+esc(num(o))+"</td></tr>"}).join("");
+ var gl=st.pupils.filter(function(p){return p.g&&paid(p.id)}),ga=gl.reduce(function(s,p){return s+paid(p.id)},0);tp+=ga;
+ $("mc").innerHTML+=(gl.length?"<tr><td>Left school</td><td></td><td></td><td>"+esc(num(ga))+"</td><td></td></tr>":"")+"<tr><td><b>School</b></td><td><b>"+n+"</b></td><td><b>"+tc+"</b></td><td><b>"+esc(num(tp))+"</b></td><td><b>"+esc(num(to))+"</b></td></tr>";
+ if(!$("day").value)$("day").value=today();
+ var t=st.pays.filter(function(p){return p.d===$("day").value&&!p.x});
+ $("mm").innerHTML=WAYS.map(function(w){var l=t.filter(function(p){return p.w===w});return"<tr><td>"+w+"</td><td>"+l.length+"</td><td>"+esc(num(sum(l)))+"</td></tr>"}).join("")+"<tr><td><b>All</b></td><td><b>"+t.length+"</b></td><td><b>"+esc(num(sum(t)))+"</b></td></tr>";
+ $("mt").innerHTML=t.map(function(p){return"<tr><td>"+esc(pup(p.p).n)+"</td><td>"+p.r+"</td><td>"+esc(num(p.a))+"</td></tr>"}).join("")||'<tr><td colspan="3">No payment on this day.</td></tr>'}
+function fees(){
+ $("sTerm").value=st.term;
+ $("fees").innerHTML=classes().map(function(c,i){return'<label>'+esc(c)+'<input inputmode="decimal" data-c="'+esc(c)+'" id="fee'+i+'" value="'+(st.fees[c]==null?"":st.fees[c]/100)+'" placeholder="Fee in '+esc(S.currency)+'"></label>'}).join("")||'<p class="sub">Classes appear here once you have added pupils.</p>'}
+function pup(id){return st.pupils.filter(function(p){return p.id===id})[0]}
+function tab(t){["list","add","money","setup"].forEach(function(x){$(x).hidden=x!==t;$("tb-"+x).setAttribute("aria-selected",x===t)});if(t!=="setup"){$("setOk").textContent=$("setErr").textContent=""}}
+document.querySelector("nav").onclick=function(e){var t=e.target.dataset.t;if(t)tab(t)};
+$("q").oninput=$("fc").onchange=$("fs").onchange=rows;$("day").onchange=money;
+Array.prototype.forEach.call(document.querySelectorAll(".cur"),function(t){t.textContent+=" "+S.currency});
+
+/* one pupil */
+var cur=null,msg="",was=null;
+function reminder(p){return"Good day. This is "+S.school+". "+p.n+" ("+p.c+") has "+m(bal(p))+" to pay for "+st.term+"."+(S.payTo?" Pay to: "+S.payTo+".":"")+" If you have paid already, please send us the payment reference. Thank you."}
+function show(id){cur=id;var p=pup(id);was=JSON.parse(JSON.stringify(p));var b=bal(p),l=st.pays.filter(function(x){return x.p===id}).sort(function(a,z){return z.r-a.r}),w=wa(p.ph);
+ $("dbody").innerHTML='<div class="dh"><div><h2 id="dn">'+esc(p.n)+"</h2><small>"+esc(p.c)+(p.ph?", parent "+esc(p.ph):"")+'</small></div><button class="x" data-a="close">Close</button></div>'+
+ '<div class="owing" style="color:var(--'+(b>0?"red":"ok")+')">'+esc(state(p))+(p.g?". Left school":"")+"</div>"+
+ '<p class="sub">Fee '+esc(m(fee(p)))+(p.bf?(p.bf>0?", from before ":", credit from before ")+esc(m(Math.abs(p.bf))):"")+", paid "+esc(m(paid(id)))+"</p>"+
+ '<p class="good" role="status">'+esc(msg)+'</p><p class="err" id="pe" role="alert"></p><label id="shl" hidden style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="sh" style="width:22px;height:22px;flex:none;margin:0"><span>Yes, that one payment also covers this child</span></label>'+
+ '<form id="pf"><div class="two"><label>Amount<input id="pa" inputmode="decimal" autocomplete="off" value="'+(b>0?b/100:"")+'"></label><label>Paid by<select id="pw">'+WAYS.map(function(x){return"<option>"+x+"</option>"}).join("")+'</select></label><label>Payment reference<input id="pr" autocomplete="off" maxlength="60"></label><label>Date<input id="pd" type="date" value="'+today()+'" max="'+today()+'"></label></div><div class="row"><button class="btn">Save the payment</button>'+
+ (b>0&&w?'<a class="btn b2" target="_blank" rel="noopener" href="https://wa.me/'+w+"?text="+encodeURIComponent(reminder(p))+'">Remind on WhatsApp</a>':"")+"</div></form>"+
+ "<h2 style=\"margin-top:20px;font-size:19px\">Receipts</h2>"+(l.map(function(x){return'<div class="pay'+(x.x?" void":"")+'"><div><span class="t">No. '+x.r+", "+esc(m(x.a))+"</span><br><small>"+esc(nice(x.d))+", "+esc(x.w)+(x.ref?", "+esc(x.ref):"")+(x.t!==st.term?", "+esc(x.t):"")+(x.sh?", shared with receipt "+x.sh:"")+(x.x?". Cancelled: "+esc(x.x):"")+"</small></div>"+(x.x?"":'<div><button data-a="print" data-r="'+x.r+'">Print</button>'+'<button data-a="void" data-r="'+x.r+'">Cancel receipt</button></div>')+"</div>"}).join("")||'<p class="sub">No payment recorded yet.</p>')+
+ '<details style="margin-top:14px"><summary style="min-height:40px;cursor:pointer;font-weight:600">Change this pupil</summary><form id="ef" style="margin-top:10px"><div class="two"><label>Name<input id="en" value="'+esc(p.n)+'" maxlength="80"></label><label>Class<input id="ec" value="'+esc(p.c)+'" maxlength="40"></label><label>Parent\'s phone<input id="ep" value="'+esc(p.ph||"")+'" maxlength="30"></label><label>Own fee, if not the class fee<input id="es" inputmode="decimal" value="'+(p.sf!=null?p.sf/100:"")+'"></label><label>Owed from before this term<input id="eb" value="'+p.bf/100+'"></label></div><div class="row"><button class="btn b2">Save changes</button><button type="button" class="btn warn" data-a="left">'+(p.g?"Back at school":"Left school")+'</button></div></form></details>';
+ msg="";if(!$("dlg").open)$("dlg").showModal();
+ $("pf").onsubmit=take;$("ef").onsubmit=edit}
+$("rows").onclick=function(e){var b=e.target.closest(".p");if(b)show(+b.dataset.id)};
+function norm(r){return r.toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function same(r){var n=norm(r);return st.pays.filter(function(x){if(x.x||!x.ref)return false;var o=norm(x.ref);return o===n||Math.min(o.length,n.length)>=6&&(o.indexOf(n)>=0||n.indexOf(o)>=0)})[0]}
+function take(e){e.preventDefault();var a=toC($("pa").value),r=$("pr").value.trim(),w=$("pw").value,d=$("pd").value,er=$("pe"),dup=null,no;er.textContent="";
+ if(!a){er.textContent="Write the amount as a number, for example 750.";$("pa").focus();return}
+ if(!d||d>today()){er.textContent="Choose the day the money was paid. It cannot be in the future.";return}
+ if(w!=="Cash"&&!norm(r)){er.textContent="Write the reference from the "+(w==="Bank"?"bank slip":"payment message")+". It is what stops one payment being used twice.";$("pr").focus();return}
+ var p=pup(cur),b=Math.max(0,bal(p));
+ if(!unset(p)&&a>b&&!confirm(m(a)+" is "+m(a-b)+" more than "+p.n+" owes. Save it and keep the rest as credit?")){$("pa").focus();return}
+ var err=commit(function(){
+  dup=norm(r)?same(r):null;
+  if(dup&&!$("sh").checked){$("shl").hidden=false;return"Stop. This reference was already used: receipt "+dup.r+", "+pup(dup.p).n+", "+m(dup.a)+", "+nice(dup.d)+". Tick the box only if one payment really covers two children."}
+  var y={r:no=st.no++,p:cur,a:a,w:w,ref:r,d:d,t:st.term};if(dup)y.sh=dup.r;st.pays.push(y)});
+ if(err){er.textContent=err;er.scrollIntoView({block:"nearest"});return}
+ msg="Saved. Receipt "+no+" is ready to print.";draw();show(cur)}
+function edit(e){e.preventDefault();var p=pup(cur),n=$("en").value.trim(),c=$("ec").value.trim(),s=$("es").value.trim(),v=s?toC(s):null,o=$("eb").value.trim(),bf=o===String(was.bf/100)?was.bf:toC(o||"0");
+ var bad=!n||!c?"A pupil needs a name and a class.":s&&v===null?"Write the pupil's own fee as a number, or leave it empty.":bf===null?"Write what was owed from before as a number, or 0.":"";
+ var ph=$("ep").value.trim();c=known(c,classes());
+ bad=bad||commit(function(){var p=pup(cur); // only what was changed here: another tab may have changed the rest
+  if(n!==was.n)p.n=n;if(c!==was.c)p.c=c;if(ph!==(was.ph||""))p.ph=ph;if(bf!==was.bf)p.bf=bf;
+  if(v!==(was.sf==null?null:was.sf)){if(v===null)delete p.sf;else p.sf=v}});
+ if(bad){$("pe").textContent=bad;$("pe").scrollIntoView({block:"nearest"});return}
+ msg="Changes saved.";draw();show(cur)}
+function known(c,l){return l.filter(function(x){return x.toLowerCase()===c.toLowerCase()})[0]||c}
+$("dbody").onclick=function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,no=+b.dataset.r,err;
+ if(a==="close")$("dlg").close();
+ if(a==="print")receipt(st.pays.filter(function(y){return y.r===no})[0]);
+ if(a==="left"){var gone=was.g;err=commit(function(){var p=pup(cur);if(gone)delete p.g;else p.g=st.term});msg=err?"":gone?"Back on the lists.":"Taken off the lists and the totals. The receipts are kept, under Left school.";draw();show(cur);$("pe").textContent=err}
+ if(a==="void"){var why=prompt("Why is receipt "+no+" cancelled? It stays in the record.");if(why&&why.trim()){
+  err=commit(function(){var x=st.pays.filter(function(y){return y.r===no})[0];if(!x||x.x)return"This receipt was already cancelled.";x.x=why.trim().slice(0,120);if(x.t!==st.term)pup(x.p).bf+=x.a});
+  msg=err?"":"Receipt "+no+" is cancelled.";draw();show(cur);$("pe").textContent=err}}};
+
+/* paper */
+function out(h){$("paper").innerHTML=h;window.print()}
+function receipt(x){var p=pup(x.p);
+ out('<div class="rc"><h1>'+esc(S.school)+"</h1><p>"+esc([S.address,S.phone].filter(Boolean).join(", "))+"</p><p><b>Receipt "+x.r+"</b>, "+esc(nice(x.d))+'</p><div class="amt">'+esc(m(x.a))+"</div><p>Received for <b>"+esc(p.n)+"</b>, "+esc(p.c)+"</p><p>"+esc(x.t)+"</p><p>Paid by "+esc(x.w)+(x.ref?", reference "+esc(x.ref):"")+"</p>"+(x.t===st.term?"<p>Position on "+esc(nice(today()))+": <b>"+esc(state(p))+"</b></p>":"")+'<p style="margin-top:12mm">Signed ______________________</p>'+(S.sample?"<p>Sample. Not a real receipt.</p>":"")+"</div>")}
+$("gate").onclick=function(){var c=$("fc").value,cs=classes().filter(function(x){return!c||x===c}).filter(function(x){return here().some(function(p){return p.c===x})});
+ if(!cs.length){tab("add");return}
+ if(noFee().length){tab("setup");$("setErr").textContent="Set a fee for "+noFee().join(", ")+" first, so that nobody is printed as clear by mistake.";$("setErr").scrollIntoView({block:"center"});return}
+ out("<h1>Gate list</h1><p>"+esc(S.school)+", "+esc(st.term)+". Printed "+esc(nice(today()))+"."+(S.sample?" Sample, invented pupils.":"")+"</p>"+cs.map(function(k){var l=here().filter(function(p){return p.c===k}).sort(byName);return"<h2>"+esc(k)+"</h2><table><thead><tr><th>Pupil</th><th style=\"width:30%\">Position</th><th style=\"width:18%\">Came in</th></tr></thead><tbody>"+l.map(function(p){return"<tr><td>"+esc(p.n)+"</td><td>"+(bal(p)>0?"<b>"+esc(state(p))+"</b>":"Clear")+"</td><td>&#9744;</td></tr>"}).join("")+"</tbody></table>"}).join(""))};
+
+/* add */
+$("addBtn").onclick=function(){var L=$("paste").value.split(/\r?\n/),add=[],bad=[],same=0,er=$("addErr"),ok=$("addOk");er.textContent=ok.textContent="";
+ var seen={};st.pupils.forEach(function(p){seen[(p.n+"|"+p.c).toLowerCase()]=1});
+ L.forEach(function(l,i){if(!l.trim())return;var a=(l.indexOf("\t")>=0?l.split("\t"):l.split(/[,;]/)).map(function(x){return x.trim().replace(/\s+/g," ")});
+  if(i===0&&/^(name|pupil|student)/i.test(a[0])&&/class|form|level/i.test(a[1]||""))return;
+  var b=a[3]?toC(a[3]):0,ph=a[2]||"";if(!a[0]||!a[1]||b===null||/[a-z]/i.test(ph.replace(/\bor\b/i,""))||ph&&ph.replace(/\D/g,"").length<8||a.length>4&&a.slice(4).join("")){bad.push(i+1);return}
+  var p={n:a[0].slice(0,80),c:known(a[1],classes().concat(add.map(function(p){return p.c}))).slice(0,40),ph:(a[2]||"").slice(0,30),bf:b},k=(p.n+"|"+p.c).toLowerCase();
+  if(seen[k]){same++;return}seen[k]=1;add.push(p)});
+ if(bad.length){er.textContent="Nothing was added. Check line "+bad.slice(0,8).join(", ")+": a line is name, class, phone, old balance. Do not put a comma inside a name or an amount.";return}
+ if(!add.length){er.textContent=same?"These pupils are already in the register.":"Paste at least one line first.";return}
+ var by={},old=0;add.forEach(function(p){by[p.c]=(by[p.c]||0)+1;old+=p.bf});
+ if(!confirm("Add "+add.length+(add.length===1?" pupil":" pupils")+"?\n"+Object.keys(by).map(function(c){return c+": "+by[c]}).join("\n")+(old?"\nOwed from before: "+m(old):"")))return;
+ var e=commit(function(){add.forEach(function(p){p.id=st.id++;st.pupils.push(p)})});if(e){er.textContent=e;return}
+ draw();$("paste").value="";
+ ok.textContent=add.length+(add.length===1?" pupil":" pupils")+" added."+(same?" "+same+" already in the register, left alone.":"")+(noFee().length?" Now set the fee for "+noFee().join(", ")+" under Setup.":"")};
+
+/* setup */
+$("sTerm").onchange=function(){var t=this.value.trim();if(!t||t===st.term){this.value=st.term;return}
+ if(st.pays.some(function(p){return p.t===t})){$("setErr").textContent="That name belongs to an earlier term.";this.value=st.term;return}
+ var e=commit(function(){st.pays.forEach(function(p){if(p.t===st.term)p.t=t});st.pupils.forEach(function(p){if(p.g===st.term)p.g=t});st.term=t});draw(1);$("setErr").textContent=e;$("setOk").textContent=e?"":"Saved."};
+$("fees").onchange=function(e){var c=e.target.dataset.c,v=e.target.value.trim(),x=v?toC(v):null;$("setErr").textContent=$("setOk").textContent="";
+ if(v&&x===null){$("setErr").textContent="Write the fee for "+c+" as a number, for example 1500.";return}
+ var er=commit(function(){if(x===null)delete st.fees[c];else st.fees[c]=x});draw(1);$("setErr").textContent=er;$("setOk").textContent=er?"":"Fee for "+c+" saved."};
+function dl(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)}
+$("backup").onclick=function(){dl("fees-backup-"+today()+".json",JSON.stringify(st),"application/json")};
+$("restore").onchange=function(){var f=this.files[0],t=this;if(!f)return;var r=new FileReader();r.onload=function(){t.value="";var o=null;try{o=JSON.parse(r.result)}catch(e){}
+ $("setErr").textContent=$("setOk").textContent="";
+ if(!good(o)){$("setErr").textContent="That file is not a backup from this register. Nothing was changed.";return}
+ var last=function(z){var y=z.pays[z.pays.length-1];return z.pupils.length+" pupils, "+(y?"last receipt "+y.r+" of "+nice(y.d):"no receipts")+", "+z.term+(z.at?", saved "+new Date(z.at).toLocaleString("en-GB",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"")};
+ if(st.pupils.length&&!confirm((o.no<st.no||(o.at||0)<(st.at||0)?"WARNING: the backup is OLDER than this device. Everything entered since then will be lost.\n\n":"")+"On this device: "+last(st)+".\nIn the backup: "+last(o)+".\n\nReplace what is on this device?"))return;
+ broken=false;var e=commit(function(){st=o});draw();$("setErr").textContent=e;$("setOk").textContent=e?"":"Backup opened: "+last(o)+"."};r.readAsText(f)};
+$("next").onclick=function(){var t=$("nTerm").value.trim();$("setErr").textContent=$("setOk").textContent="";
+ if(!t||t===st.term||st.pays.some(function(p){return p.t===t})){$("setErr").textContent="Give the next term a new name first.";$("nTerm").focus();return}
+ if(noFee().length){$("setErr").textContent="Set this term's fee for "+noFee().join(", ")+" first, or that money is never charged. Write 0 if the class pays nothing.";return}
+ if(!confirm("Start "+t+"? Save a backup first. What pupils owe now is carried forward and this term's class fee is added."))return;
+ var own=here().filter(function(p){return p.sf!=null}),keep=!own.length||confirm("These pupils have their own fee: "+own.map(function(p){return p.n+" ("+m(p.sf)+")"}).join(", ")+".\n\nOK keeps it for the new term. Cancel puts them back on the class fee.");
+ var e=commit(function(){st.pupils.forEach(function(p){p.bf=bal(p);if(!keep)delete p.sf});st.term=t});
+ if(e){$("setErr").textContent=e;return}$("nTerm").value="";draw();$("setOk").textContent=t+" has started. Check the class fees above."};
+$("csv").onclick=function(){var q=function(s){s=String(s);if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+ dl("fees-"+today()+".csv","\ufeff"+[["Pupil","Class","Phone","From before","Fee","Paid","Balance","Left school"]].concat(st.pupils.slice().sort(byName).map(function(p){return[p.n,p.c,p.ph||"",p.bf/100,fee(p)/100,paid(p.id)/100,bal(p)/100,p.g||""]})).map(function(r){return r.map(q).join(",")}).join("\r\n"),"text/csv")};
+$("wipe").onclick=function(){broken=false;var e=commit(function(){st=blank()});$("saveErr").textContent=e;if(e)return;$("sample").hidden=true;draw();tab("add")};
+load();$("sample").hidden=!(S.sample&&st.pays.some(function(p){return/^SAMPLE/.test(p.ref)}));
+$("foot").textContent=S.sample?"Gate List by Zeusclaup. Made with AI tools. Works without internet once the file is on your device.":S.school+" fees register";
+draw();if(broken)$("saveErr").textContent=commit(function(){});
+})();
+</script>
+</body>
+</html>
