@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "game", name: "A game for your website", price: 45, days: "2 days", pic: "img/game.jpg",
+      play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/games/yesterblade/index.html",
+      what: "Yesterblade: a one-finger sword game where every enemy is you. Break the lanterns today, and tomorrow your own cuts come back at you.",
+      get: ["A licence to run it on one site, for good", "Our credit replaced by your name and link", "One file of about 30 KB, with no adverts, trackers or outside code"],
+      sample: "The picture is from the real game. Others may license it too." },
     { id: "flyer", name: "Flyer or poster", price: 15, days: "2 days", pic: "img/flyer.jpg",
       what: "One bold design for an event, a menu, an opening or an offer, drawn for you and not taken from a template.",
       get: ["A sharp picture for WhatsApp, Facebook and Instagram", "A PDF for the printer", "One round of changes"],
