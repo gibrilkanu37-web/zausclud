@@ -12,7 +12,7 @@ window.SHOP = {
       sample: "Sample. The school and pupils are invented. Other schools may license it too." },
     { id: "leaving", name: "Leaving pay calculator for employers in Sierra Leone", price: 150, days: "1 day", pic: "img/leaving.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/january-2027/index.html",
-      what: "The Finance Act 2027 brings a new end-of-service formula. This page shows what an employer owes one worker or a whole staff list, and compares the 2026 and 2027 payslips.",
+      what: "The Finance Act 2027 brings a new end-of-service formula. Press reports disagree on it, so this page shows both readings for one worker or a whole staff list. It also compares the 2026 and 2027 payslips.",
       get: ["Your firm's name, colour and contact line", "The formula and tax bands set as your own adviser confirms them", "Corrections until 31 March 2027", "NLe 3,500 if you pay in Freetown"],
       sample: "Sample made from press reports of the Act. Other firms may license it too." },
     { id: "game", name: "A game for your website", price: 45, days: "2 days", pic: "img/game.jpg",

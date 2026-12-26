@@ -22,7 +22,13 @@ window.LAW = {
     shift: [[1200,0],[1800,.15],[2400,.20],[3000,.25],[Infinity,.30]] // reading 2: every band moves up by NLe 600
   },
   confirmed: "",                     // "stay" or "shift" once checked against the Act: hides the choice
-  leave: { base: 1, long: 1.5, longFrom: 10 }                     // months of final gross per completed year
+  leaveConfirmed: "",                // "all" or "step" once checked against the Act: hides the choice
+  leave: {
+    // all:  1 month of GROSS pay a year, and 1.5 for EVERY year once a worker has 10 (Sierraloaded, 28 Nov 2026)
+    all:  function (y) { return y * (y >= 10 ? 1.5 : 1) },
+    // step: 1 month of BASIC pay for years 1 to 10, 1.5 for years 11 to 20, 2 for each year after (Calabash, 9 Dec 2026)
+    step: function (y) { return Math.min(y, 10) + 1.5 * Math.max(0, Math.min(y, 20) - 10) + 2 * Math.max(0, y - 20) }
+  }
 };
 /* ============================================ */
 </script>
@@ -84,6 +90,11 @@ footer a{color:var(--c)}
 <p class="lead">Parliament passed the Finance Act 2027 on 26 November 2026. It sets a new formula for end-of-service pay and doubles the PAYE tax-free threshold. Both are expected to apply from 1 January 2027.</p>
 <p class="lead">The formula covers workers who are lawfully disengaged or discharged. For a resignation or a dismissal for misconduct, ask an adviser.</p>
 
+<div class="note" data-leave>
+<p><strong>The newspapers disagree on the formula, and we have not read the Act.</strong> Choose a reading. Have it checked against the Act before anybody is paid.</p>
+<div class="pick" id="pickL"></div>
+</div>
+
 <div class="tabs" role="tablist">
 <button role="tab" id="t2" aria-controls="p2" aria-selected="true">Leaving pay</button>
 <button role="tab" id="t3" aria-controls="p3" aria-selected="false">Whole team</button>
@@ -106,18 +117,20 @@ footer a{color:var(--c)}
 
 <section id="p2" role="tabpanel" aria-labelledby="t2">
 <div class="f">
-<label>Final gross salary a month<small>NLe</small><input id="gross" inputmode="decimal" value="4000"></label>
+<label>Final gross salary a month<small>NLe, basic pay and allowances together</small><input id="gross" inputmode="decimal" value="4000"></label>
+<label>Final basic salary a month<small>NLe, without allowances</small><input id="lbasic" inputmode="decimal" value="3000"></label>
 <label>Completed years of service<small>Whole years only</small><input id="years" inputmode="numeric" value="9"></label>
 </div>
 <p class="err" id="e2" role="alert"></p>
-<div class="big" aria-live="polite"><span>Leaving pay under the new formula</span><b id="eos"></b><span id="eosw"></span></div>
-<h2>The jump at ten years</h2>
-<div class="steps" id="steps" role="img" aria-label="Months of pay owed for 1 to 20 completed years. 9 years gives 9 months, 10 years gives 15 months."></div>
-<p class="cap">Months of pay owed after 1 to 20 completed years. Nine years gives 9 months. Ten years gives 15, because the rate rises to one and a half months for each completed year.</p>
+<div class="big" aria-live="polite"><span>Leaving pay, on the reading chosen above</span><b id="eos"></b><span id="eosw"></span></div>
+<p class="cap" id="other"></p>
+<h2 id="steph"></h2>
+<div class="steps" id="steps" role="img"></div>
+<p class="cap" id="stepc"></p>
 </section>
 
 <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
-<label>One worker on each line: name, gross monthly salary, start date<small>You can paste three columns from Excel. Dates as 2024-03-01 or 01/03/2024 (day first). The list stays on this phone or computer. The calculator sends it nowhere.</small>
+<label>One worker on each line: name, <span id="paykind"></span> monthly salary, start date<small>You can paste three columns from Excel. Dates as 2024-03-01 or 01/03/2024 (day first). The list stays on this phone or computer. The calculator sends it nowhere.</small>
 <textarea id="team" spellcheck="false">Worker A, 2400, 2024-03-01
 Worker B, 3500, 2017-06-15
 Worker C, 6200, 2009-01-10
@@ -130,8 +143,8 @@ Worker D, 1800, 2021-09-01</textarea></label>
 
 <footer>
 <p class="contact" id="contact"></p>
-<p>PAYE is worked out after the 5% NASSIT share on basic salary. Leaving pay is worked out on final gross pay and completed years, with one and a half months for every year once a worker has ten. Critics have asked how <a href="https://sierraloaded.sl/news/govt-defends-new-end-service-benefit-formula/">years served before 2027</a> will be treated, so check a real case with an adviser.</p>
-<p>Sources: Sierraloaded on the <a href="https://sierraloaded.sl/business/govt-doubles-paye-tax-free-threshold-1200/">PAYE threshold</a> (8 December 2026) and the <a href="https://sierraloaded.sl/news/finance-act-2027-end-of-service-benefits/">leaving pay formula</a> (28 November 2026). The text of the Act was not available to us. This is an estimate and not tax or legal advice.</p>
+<p>PAYE is worked out after the 5% NASSIT share on basic salary. Critics have asked how <a href="https://sierraloaded.sl/news/govt-defends-new-end-service-benefit-formula/">years served before 2027</a> will be treated, so check a real case with an adviser.</p>
+<p>Sources: Sierraloaded on the <a href="https://sierraloaded.sl/business/govt-doubles-paye-tax-free-threshold-1200/">PAYE threshold</a> (8 December 2026) and on <a href="https://sierraloaded.sl/news/finance-act-2027-end-of-service-benefits/">leaving pay</a> (28 November 2026), and The Calabash Newspaper on the <a href="https://thecalabashnewspaper.com/archives/66849">2027 budget</a> (9 December 2026). The text of the Act was not available to us. This is an estimate and not tax or legal advice.</p>
 </footer>
 </main>
 <script>
@@ -139,7 +152,7 @@ Worker D, 1800, 2021-09-01</textarea></label>
 var S=window.SITE,L=window.LAW,$=function(i){return document.getElementById(i)};
 document.documentElement.style.setProperty('--c',S.colour);
 $('brand').textContent=S.name;$('brand').href=S.link;$('sample').textContent=S.sample?'Sample':'';$('contact').textContent=S.contact;
-var read=L.confirmed||'stay';
+var read=L.confirmed||'stay',lr=L.leaveConfirmed||'all';
 function n(v){v=String(v).replace(/[,\s]/g,'').replace(/^NLe/i,'');return v===''?0:(/^\d+(\.\d+)?$/.test(v)?+v:NaN)}
 function m(x){x=x||0;return x.toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:2}).replace(/\.(\d)$/,'.$10')}
 function tax(t,b){var lo=0,s=0;b.forEach(function(x){if(t>lo)s+=(Math.min(t,x[0])-lo)*x[1];lo=x[0]});return Math.round(s*100)/100}
@@ -150,13 +163,19 @@ function slip(){var b=n($('basic').value),a=n($('allow').value);
  $('gain').textContent='NLe '+m(g);
  $('gainy').textContent=g>0?'NLe '+m(g*12)+' over the year':(t<=600?'No PAYE is due at this pay in either year.':'');
  $('slip').innerHTML=[['Gross pay',b+a,b+a],['NASSIT, 5% of basic',-ns,-ns],['PAYE',-o,-w]].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+m(r[1]).replace('-','\u2212')+'</td><td>'+m(r[2]).replace('-','\u2212')+'</td></tr>'}).join('')+'<tr class="sum"><td>Take-home</td><td>'+m(t-o)+'</td><td>'+m(t-w)+'</td></tr>'}
-function months(y){var r=L.leave;return y*(y>=r.longFrom?r.long:r.base)}
-function leave(){var g=n($('gross').value),y=n($('years').value);
- if(isNaN(g)||isNaN(y)||y>60){$('e2').textContent='Please use numbers only, and years up to 60.';$('eos').textContent='–';$('eosw').textContent='';return}
- y=Math.floor(y);$('e2').textContent='';var k=months(y);
- $('eos').textContent='NLe '+m(g*k);
- $('eosw').textContent=m(k)+(k==1?' month':' months')+' of pay.'+(y==L.leave.longFrom-1?' One more year makes it NLe '+m(g*months(y+1))+'.':'');
- var h='';for(var i=1;i<=20;i++)h+='<i class="'+(i>=L.leave.longFrom?'long ':'')+(i==y?'me':'')+'" style="height:'+(months(i)/30*100)+'%"></i>';$('steps').innerHTML=h}
+function months(y,k){return L.leave[k||lr](y)}
+function leave(){var g=n($('gross').value),b=n($('lbasic').value),y=n($('years').value);
+ var A=lr=='all';
+ $('steph').textContent=A?'On this reading, a jump at ten years':'On this reading, no jump: each year adds a little more';
+ $('stepc').textContent='Months of pay owed after 1 to 30 completed years. '+(A?'Nine years gives 9 months of gross pay. Ten years gives 15, because the higher rate covers every year.':'Ten years gives 10 months of basic pay, twenty gives 25 and thirty gives 45.');
+ var h='',yy=Math.floor(y);for(var i=1;i<=30;i++)h+='<i class="'+(months(i)-months(i-1)>1?'long ':'')+(i==yy?'me':'')+'" style="height:'+(months(i)/45*100)+'%"></i>';$('steps').innerHTML=h;
+ $('steps').setAttribute('aria-label',$('stepc').textContent);
+ if(isNaN(g)||isNaN(b)||isNaN(y)||y>60){$('e2').textContent='Please use numbers only, and years up to 60.';$('eos').textContent='–';$('eosw').textContent=$('other').textContent='';return}
+ if(b>g){$('e2').textContent='Basic salary cannot be more than gross salary.';$('eos').textContent='–';$('eosw').textContent=$('other').textContent='';return}
+ $('e2').textContent='';y=yy;var o=A?'step':'all',k=months(y),k2=months(y,o),v=(A?g:b)*k,v2=(A?b:g)*k2;
+ function w(k,gross){return k+(k==1?' month':' months')+' of '+(gross?'gross':'basic')+' pay'}
+ $('eos').textContent='NLe '+m(v);$('eosw').textContent=w(k,A)+'.';
+ $('other').textContent=L.leaveConfirmed?'':'The other reading gives NLe '+m(v2)+' ('+w(k2,!A)+'). The difference is NLe '+m(Math.abs(v-v2))+'.'}
 var out=[];
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function team(){var bad=[],sum=0,ten=[];out=[];
@@ -165,18 +184,22 @@ function team(){var bad=[],sum=0,ten=[];out=[];
    if(d&&!isNaN(g)){var D=new Date(Date.UTC(+d[1],d[2]-1,+d[3]));ok=D.getUTCMonth()==d[2]-1&&D.getUTCDate()==+d[3]&&+d[1]>1950&&+d[1]<=2027}}
   if(!ok){bad.push(i+1);return}
   var y=2027-d[1]; /* every anniversary in 2027 has passed by 31 December */
-  var k=months(y);sum+=g*k;if(y==L.leave.longFrom)ten.push(p[0]);out.push([p[0],y,k,g*k])});
+  var k=months(y);sum+=g*k;if(lr=='all'&&y==10)ten.push(p[0]);out.push([p[0],y,k,g*k])});
  $('e3').textContent=bad.length?'Line '+bad.join(', ')+' was left out. Write it like this: Worker A, 2400, 2024-03-01':'';
  $('tot').textContent='NLe '+m(sum);
- $('totw').textContent=ten.length?ten.join(', ')+(ten.length>1?' reach':' reaches')+' ten years during 2027, when the higher rate begins.':'Nobody on the list reaches ten years during 2027.';
- $('rows').innerHTML=out.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td><td>'+m(r[2])+'</td><td>'+m(r[3])+'</td></tr>'}).join('')}
+ $('totw').textContent=ten.length?ten.join(', ')+(ten.length>1?' reach':' reaches')+' ten years during 2027, when the higher rate begins.':(lr=='all'?'Nobody on the list reaches ten years during 2027.':'This reading uses basic pay, so put basic salaries in the list.');
+ $('paykind').textContent=lr=='all'?'gross':'basic';
+ $('rows').innerHTML=out.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+m(r[3])+'</td></tr>'}).join('')}
 $('csv').onclick=function(){var safe=function(s){return '"'+(/^[=+\-@]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'};
- var t='Name,Years at end of 2027,Months owed,Amount NLe\r\n'+out.map(function(r){return safe(r[0])+','+r[1]+','+r[2]+','+r[3].toFixed(2)}).join('\r\n');
+ var t='Name,Years at end of 2027,Months owed ('+(lr=='all'?'gross pay, one rate for all years':'basic pay, rising in steps')+'),Amount NLe\r\n'+out.map(function(r){return safe(r[0])+','+r[1]+','+r[2]+','+r[3].toFixed(2)}).join('\r\n');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='leaving-pay-2027.csv';document.body.appendChild(a);a.click();a.remove()};
+if(L.leaveConfirmed)document.querySelector('[data-leave]').hidden=true;
+$('pickL').innerHTML=[['all','<b>One rate for all years.</b> One month of gross pay for each year. From ten years, one and a half months for every year. (Sierraloaded)'],['step','<b>Rising in steps.</b> One month of basic pay for each of the first ten years, one and a half for years 11 to 20, two for each year after that. (The Calabash Newspaper)']].map(function(r){return '<label><input type="radio" name="l" value="'+r[0]+'"'+(r[0]==lr?' checked':'')+'><span>'+r[1]+'</span></label>'}).join('');
+$('pickL').onchange=function(e){lr=e.target.value;leave();team()};
 if(L.confirmed)document.querySelector('[data-choice]').hidden=true;
 $('pickA').innerHTML=[['stay','The other bands stay: 20% from 1,200, 25% from 1,800, 30% from 2,400'],['shift','Every band moves up by 600: 15% from 1,200, 20% from 1,800, 25% from 2,400, 30% from 3,000']].map(function(r){return '<label><input type="radio" name="r" value="'+r[0]+'"'+(r[0]==read?' checked':'')+'><span>'+r[1]+'</span></label>'}).join('');
 $('pickA').onchange=function(e){read=e.target.value;slip()};
-['basic','allow'].forEach(function(i){$(i).oninput=slip});['gross','years'].forEach(function(i){$(i).oninput=leave});$('team').oninput=team;
+['basic','allow'].forEach(function(i){$(i).oninput=slip});['gross','lbasic','years'].forEach(function(i){$(i).oninput=leave});$('team').oninput=team;
 var T=['2','3','1'];function show(k){T.forEach(function(x){$('t'+x).setAttribute('aria-selected',x==k);$('t'+x).tabIndex=x==k?0:-1;$('p'+x).hidden=x!=k})}
 T.forEach(function(x,i){$('t'+x).onclick=function(){show(x)};$('t'+x).onkeydown=function(e){var d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?2:0;if(d){var k=T[(i+d)%3];show(k);$('t'+k).focus()}}});
 slip();leave();team();
