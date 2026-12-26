@@ -68,7 +68,7 @@ const SITE = {
 };
 const $ = id => document.getElementById(id), cv = $("c"), g = cv.getContext("2d");
 const W = 400, H = 600, TOP = 120, BOT = 566, L = 26, R = 374;
-const DASH = .11, REST = .15, REACH = 215, WARN = .62, LEAD = .75, DAYLEN = 16, STEP = 1 / 120, MAXG = 9;
+const DASH = .11, REST = .15, REACH = 215, WARN = .62, LEAD = .75, STEP = 1 / 120, MAXG = 12;
 const PAL = [
   {sky:"#f1e6d2",sun:"#e0573a",hill:"#d9c8ab",ink:"#1c1a22",ghost:"#3c5a86",lamp:"#d9512c"},
   {sky:"#dfe8e2",sun:"#f0b13c",hill:"#bccdc3",ink:"#17211f",ghost:"#7a3f73",lamp:"#d6452b"},
@@ -86,7 +86,7 @@ function size(){
 addEventListener("resize", size); size();
 
 /* ---------- state ---------- */
-let mode = "title", day = 1, score = 0, hearts = 3, best = store.get("yb_best"), past = [], pal = PAL[0];
+let dayLen = 16, mode = "title", day = 1, score = 0, hearts = 3, best = store.get("yb_best"), past = [], pal = PAL[0];
 let P, ghosts, lamps, rec, t, started, acc = 0, slow = 1, focus = 1, aim = null, fx = [], bits = [], petals = [], shake = 0, stop = 0, flash = 0, banner = 0, nightHit = 0, says = [];
 const STARTS = [[200,500],[70,185],[330,350],[200,170],[70,440],[330,185],[70,320],[330,490]];
 const dist = (a,b,c,d) => Math.hypot(a - c, b - d), clamp = (v,a,b) => v < a ? a : v > b ? b : v;
@@ -106,7 +106,7 @@ function setDay(){
     if (dist(x,y,P.x,P.y) < 95 || lamps.some(l => dist(x,y,l.hx,l.hy) < 74)) continue;
     lamps.push({hx:x, hy:y, x, y, ph:Math.random()*6, drift: day > 4 && k % 3 === 0 ? 26 : 0, cut:false}); k++;
   }
-  t = 0; started = false; aim = null; focus = 1; nightHit = 0; banner = 1.5; fx = []; says = [];
+  dayLen = Math.max(8, 16.4 - day*.4); t = 0; started = false; aim = null; focus = 1; nightHit = 0; banner = 1.5; fx = []; says = [];
 }
 function begin(){ day = 1; score = 0; hearts = 3; past = []; setDay(); mode = "play"; show(null); audio(); }
 function show(id){ for (const e of document.querySelectorAll(".card")) e.classList.toggle("on", e.id === id); }
@@ -160,14 +160,15 @@ function ghostStep(e, dt){
   e.warn = 0;
   if (n){
     if (n.t - e.lt < WARN) e.warn = 1 - (n.t - e.lt) / WARN;
+    if (e.warn > 0 && e.down <= 0) e.seen = (e.seen || 0) + dt;   // a cut hurts only if its line was on the ground long enough
     if (e.lt >= n.t){
-      e.dash = {x0:n.x0,y0:n.y0,x1:n.x1,y1:n.y1,t:0}; e.dir = n.x1 >= n.x0 ? 1 : -1; e.i++; e.warn = 0;
-      if (e.down <= 0){ fx.push({...e.dash, t:0, l:.26, me:false}); sound("ghost"); }
+      e.dash = {x0:n.x0,y0:n.y0,x1:n.x1,y1:n.y1,t:0,live:e.seen >= .35}; e.seen = 0; e.dir = n.x1 >= n.x0 ? 1 : -1; e.i++; e.warn = 0;
+      if (e.dash.live && e.down <= 0){ fx.push({...e.dash, t:0, l:.26, me:false}); sound("ghost"); }
     }
   } else if (e.lt > loop - .5){ e.show = clamp((loop - e.lt) / .5, 0, 1); }
   if (e.lt >= loop){ e.lt = 0; e.i = 0; e.show = 0; e.x = r.x; e.y = r.y; e.dash = null; }
   if (e.show < 1 && e.lt < loop - .5) e.show = Math.min(1, e.show + dt*3);
-  if (e.dash && e.down <= 0 && !P.dash && P.safe <= 0 && segD(P.x,P.y,e.dash) < 16) hurt(r.day);
+  if (e.dash && e.dash.live && e.down <= 0 && !P.dash && P.safe <= 0 && segD(P.x,P.y,e.dash) < 16) hurt(r.day);
 }
 function step(dt){
   if (P.dash){
@@ -179,9 +180,9 @@ function step(dt){
   t += dt; if (P.safe > 0) P.safe -= dt;
   for (const l of lamps) if (l.drift && !l.cut) l.x = clamp(l.hx + Math.sin(t*1.3 + l.ph)*l.drift, L+14, R-14);
   for (const e of ghosts){ ghostStep(e, dt); if (mode !== "play") return; }
-  if (t > DAYLEN + nightHit*4){ nightHit++; hurt(0); if (mode !== "play") return; }
+  if (t > dayLen + nightHit*4){ nightHit++; hurt(0); if (mode !== "play") return; }
   if (!P.dash && lamps.every(l => l.cut)){
-    rec.end = t; past.push(rec); const quick = Math.max(0, Math.ceil((DAYLEN - t)*3)); score += 50 + quick;
+    rec.end = t; past.push(rec); const quick = Math.max(0, Math.ceil((dayLen - t)*3)); score += 50 + quick;
     say(W/2, 300, "Day " + day + " won +" + (50 + quick), pal.ink); sound("win"); mode = "won"; win = 1.05; aim = null;
   }
 }
@@ -193,7 +194,7 @@ function backdrop(c){
   g.setTransform(dpr,0,0,dpr,0,0); g.fillStyle = c ? "#14121a" : pal.sky; g.fillRect(0,0,vw,vh);
   if (c) return;
   g.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
-  const f = started && mode !== "title" ? clamp(t / DAYLEN,0,1) : 0;
+  const f = started && mode !== "title" ? clamp(t / dayLen,0,1) : 0;
   g.fillStyle = pal.sun; g.beginPath(); g.arc(285, (mode === "title" ? 212 : 168) + f*150, 62, 0, 7); g.fill();
   const x0 = -ox/sc, x1 = W + ox/sc;
   g.fillStyle = pal.hill;
@@ -260,9 +261,8 @@ function draw(dt){
     return;
   }
   if (banner > 0 && mode === "play" && !dark){
-    const c = pal.ink, a = started ? clamp(banner,0,1)*.7 : 1;
-    words("Day " + day, W/2, 250, 58, c, a);
-    words(day === 1 ? "Tap to cut through the lanterns" : day === 2 ? "Yesterday is here. Red lines are his next cuts." : day === 3 ? "Hold to slow time, let go to cut" : ghosts.length + " of you are waiting", W/2, 280, 15.5, c, a);
+    const c = pal.ink, a = started ? clamp(banner,0,1) : 1;
+    words(day === 1 ? "Tap to cut through the lanterns" : day === 2 ? "Red lines show your old cuts coming." : day === 3 ? "Hold to slow time, let go to cut" : ghosts.length + " of you are waiting", W/2, 98, 17, c, a);
   }
   // danger lines come first, so that they lie on the ground
   if (!dark) for (const e of ghosts) if (e.warn > 0 && e.down <= 0){
@@ -291,7 +291,7 @@ function draw(dt){
   g.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy); const c = dark ? "#fff" : pal.ink;
   words("Day " + day, 20, 42, 26, c, 1, "left"); words(score, 20, 62, 15, c, .85, "left");
   for (let i = 0; i < 3; i++){ g.fillStyle = "#c8321f"; g.globalAlpha = i < hearts ? 1 : .22; const x = 128 + i*22, y = 34; g.beginPath(); g.moveTo(x,y+8); g.bezierCurveTo(x-13,y-2,x-7,y-10,x,y-4); g.bezierCurveTo(x+7,y-10,x+13,y-2,x,y+8); g.fill(); } g.globalAlpha = 1;
-  const left = started ? clamp(1 - t/DAYLEN,0,1) : 1; g.fillStyle = c; g.globalAlpha = .18; g.fillRect(200,31,130,6); g.globalAlpha = 1; g.fillStyle = left < .3 ? "#c8321f" : c; g.fillRect(200,31,130*left,6);
+  const left = started ? clamp(1 - t/dayLen,0,1) : 1; g.fillStyle = c; g.globalAlpha = .18; g.fillRect(200,31,130,6); g.globalAlpha = 1; g.fillStyle = left < .3 ? "#c8321f" : c; g.fillRect(200,31,130*left,6);
   words(left > 0 ? "daylight" : "night", 200, 54, 13, c, .85, "left");
 }
 const demo = {x:150,y:366,scarf:newScarf(150,342)};
@@ -345,7 +345,7 @@ addEventListener("keyup", e => held.delete(e.key.length === 1 ? e.key.toLowerCas
 $("start").onclick = $("again").onclick = () => { if (mode === "title" || mode === "over") begin(); };
 $("resume").onclick = () => go();
 $("copy").onclick = () => {
-  const s = (killer ? "Cut down by the me of day " + killer : "Night caught me") + ". Days won: " + (day-1) + ", score " + score + ". Yesterblade: every enemy is you. " + SITE.shareUrl;
+  const s = (killer ? "Cut down by myself from day " + killer : "Night caught me") + ". Days won: " + (day-1) + ", score " + score + ". Yesterblade: every enemy is you. " + SITE.shareUrl;
   const ok = () => $("copy").textContent = "Copied. Paste it to a friend", no = () => { const a = document.createElement("textarea"); a.value = s; document.body.append(a); a.select(); let r = false; try { r = document.execCommand("copy") } catch(e){} a.remove(); $("copy").textContent = r ? "Copied. Paste it to a friend" : "Copying is blocked here"; };
   try { navigator.clipboard.writeText(s).then(ok,no) } catch(e){ no() }
 };
