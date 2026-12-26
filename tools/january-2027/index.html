@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaving pay calculator 2027, Sierra Leone</title>
+<meta name="description" content="What a Sierra Leone employer owes when a worker leaves, under the Finance Act 2027, and what changes on the payslip.">
+<script>
+/* ===== THE ONLY PART A LICENSEE CHANGES ===== */
+window.SITE = {
+  name: "Zeusclaup",                 // your firm's name
+  link: "https://github.com/gibrilkanu37-web/zausclud",
+  colour: "#1f5c4d",                 // your main colour
+  sample: true,                      // true shows the sample notice
+  contact: ""                        // one line under the results, for example "Ask us: 078 ..."
+};
+window.LAW = {
+  nassit: 0.05,                                                   // employee share, on basic salary
+  now:  [[600,0],[1200,.15],[1800,.20],[2400,.25],[Infinity,.30]],  // monthly, 2026
+  next: {
+    stay:  [[1200,0],[1800,.20],[2400,.25],[Infinity,.30]],         // reading 1: the other bands stay where they are
+    shift: [[1200,0],[1800,.15],[2400,.20],[3000,.25],[Infinity,.30]] // reading 2: every band moves up by NLe 600
+  },
+  confirmed: "",                     // "stay" or "shift" once checked against the Act: hides the choice
+  leave: { base: 1, long: 1.5, longFrom: 10 }                     // months of final gross per completed year
+};
+/* ============================================ */
+</script>
+<style>
+:root{--c:#1f5c4d;--ink:#17201d;--mute:#5a6662;--line:#d9dfdc;--bg:#f5f7f6;--card:#fff;--warn:#7a4b00;--warnbg:#fff4dd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--mute);padding-bottom:18px}
+.top a{color:var(--c);font-weight:650;text-decoration:none}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lead{margin:0 0 12px;color:var(--mute);max-width:56ch}
+.tabs{display:flex;border-bottom:2px solid var(--line);margin:20px 0}
+.tabs button{flex:1;min-height:48px;border:0;background:none;font:inherit;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;padding:0 4px}
+.tabs button[aria-selected=true]{color:var(--c);border-color:var(--c)}
+section[hidden]{display:none}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+@media(max-width:480px){.f{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+input,textarea{width:100%;margin-top:6px;padding:12px;font:inherit;font-variant-numeric:tabular-nums;border:1px solid #9aa6a1;border-radius:6px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+textarea{min-height:148px;font-size:16px}
+.big{background:var(--c);color:#fff;padding:20px;border-radius:8px;margin-bottom:18px}
+.big b{display:block;font-size:clamp(32px,9vw,48px);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big span{display:block;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--card)}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:14px;color:var(--mute);font-weight:600}
+tr.sum td{font-weight:700;border-bottom:0}
+td:first-child{overflow-wrap:break-word;min-width:84px}
+#rows td:first-child{min-width:92px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:18px}
+.note{background:var(--warnbg);color:var(--warn);padding:14px;border-radius:8px;margin-bottom:18px;font-size:16px}
+.note p{margin:0 0 10px}
+.pick{display:grid;gap:8px}
+.pick label{display:flex;gap:10px;align-items:flex-start;font-weight:500;cursor:pointer;color:var(--ink)}
+.pick input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--c)}
+.steps{display:flex;align-items:flex-end;gap:3px;height:150px;margin:6px 0 4px}
+.steps i{flex:1;background:#b9c7c1;border-radius:2px 2px 0 0;min-width:0}
+.steps i.long{background:var(--c)}
+.steps i.me{outline:3px solid #e08a00;outline-offset:1px}
+.cap{font-size:15px;color:var(--mute);margin:0 0 18px}
+h2{font-size:20px;margin:22px 0 6px;letter-spacing:-.01em}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:6px;background:var(--c);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+.err:empty{display:none}
+.err{color:#a3230d;font-weight:600;margin:0 0 8px}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+footer a{color:var(--c)}
+.contact{font-weight:650;color:var(--c)}
+@media print{.tabs,.btn,.note{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a id="brand"></a><span id="sample"></span></div>
+<h1>What an employer owes when a worker leaves</h1>
+<p class="lead">Parliament passed the Finance Act 2027 on 26 November 2026. It sets a new formula for end-of-service pay and doubles the PAYE tax-free threshold. Both are expected to apply from 1 January 2027.</p>
+<p class="lead">The formula covers workers who are lawfully disengaged or discharged. For a resignation or a dismissal for misconduct, ask an adviser.</p>
+
+<div class="tabs" role="tablist">
+<button role="tab" id="t2" aria-controls="p2" aria-selected="true">Leaving pay</button>
+<button role="tab" id="t3" aria-controls="p3" aria-selected="false">Whole team</button>
+<button role="tab" id="t1" aria-controls="p1" aria-selected="false">Payslip</button>
+</div>
+
+<section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+<div class="f">
+<label>Basic salary a month<small>NLe</small><input id="basic" inputmode="decimal" value="4000"></label>
+<label>Taxable allowances a month<small>NLe. Leave out any tax-free part</small><input id="allow" inputmode="decimal" value="0"></label>
+</div>
+<p class="err" id="e1" role="alert"></p>
+<div class="big" aria-live="polite"><span>More take-home each month, on the reading chosen below</span><b id="gain"></b><span id="gainy"></span></div>
+<div class="wrap"><table><thead><tr><th>Each month, NLe</th><th>2026</th><th>2027</th></tr></thead><tbody id="slip"></tbody></table></div>
+<div class="note" data-choice>
+<p><strong>One point to confirm.</strong> The published reports give the new NLe 1,200 threshold, but not the bands above it. Choose a reading:</p>
+<div class="pick" id="pickA"></div>
+</div>
+</section>
+
+<section id="p2" role="tabpanel" aria-labelledby="t2">
+<div class="f">
+<label>Final gross salary a month<small>NLe</small><input id="gross" inputmode="decimal" value="4000"></label>
+<label>Completed years of service<small>Whole years only</small><input id="years" inputmode="numeric" value="9"></label>
+</div>
+<p class="err" id="e2" role="alert"></p>
+<div class="big" aria-live="polite"><span>Leaving pay under the new formula</span><b id="eos"></b><span id="eosw"></span></div>
+<h2>The jump at ten years</h2>
+<div class="steps" id="steps" role="img" aria-label="Months of pay owed for 1 to 20 completed years. 9 years gives 9 months, 10 years gives 15 months."></div>
+<p class="cap">Months of pay owed after 1 to 20 completed years. Nine years gives 9 months. Ten years gives 15, because the rate rises to one and a half months for each completed year.</p>
+</section>
+
+<section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+<label>One worker on each line: name, gross monthly salary, start date<small>You can paste three columns from Excel. Dates as 2024-03-01 or 01/03/2024 (day first). The list stays on this phone or computer. The calculator sends it nowhere.</small>
+<textarea id="team" spellcheck="false">Worker A, 2400, 2024-03-01
+Worker B, 3500, 2017-06-15
+Worker C, 6200, 2009-01-10
+Worker D, 1800, 2021-09-01</textarea></label>
+<p class="err" id="e3" role="alert"></p>
+<div class="big" aria-live="polite"><span>Leaving pay if everybody left on 31 December 2027</span><b id="tot"></b><span id="totw"></span></div>
+<div class="wrap"><table><thead><tr><th>Name</th><th>Years at end of 2027</th><th>Months owed</th><th>Amount, NLe</th></tr></thead><tbody id="rows"></tbody></table></div>
+<button class="btn" id="csv">Save as a spreadsheet</button>
+</section>
+
+<footer>
+<p class="contact" id="contact"></p>
+<p>PAYE is worked out after the 5% NASSIT share on basic salary. Leaving pay is worked out on final gross pay and completed years, with one and a half months for every year once a worker has ten. Critics have asked how <a href="https://sierraloaded.sl/news/govt-defends-new-end-service-benefit-formula/">years served before 2027</a> will be treated, so check a real case with an adviser.</p>
+<p>Sources: Sierraloaded on the <a href="https://sierraloaded.sl/business/govt-doubles-paye-tax-free-threshold-1200/">PAYE threshold</a> (8 December 2026) and the <a href="https://sierraloaded.sl/news/finance-act-2027-end-of-service-benefits/">leaving pay formula</a> (28 November 2026). The text of the Act was not available to us. This is an estimate and not tax or legal advice.</p>
+</footer>
+</main>
+<script>
+(function(){
+var S=window.SITE,L=window.LAW,$=function(i){return document.getElementById(i)};
+document.documentElement.style.setProperty('--c',S.colour);
+$('brand').textContent=S.name;$('brand').href=S.link;$('sample').textContent=S.sample?'Sample':'';$('contact').textContent=S.contact;
+var read=L.confirmed||'stay';
+function n(v){v=String(v).replace(/[,\s]/g,'').replace(/^NLe/i,'');return v===''?0:(/^\d+(\.\d+)?$/.test(v)?+v:NaN)}
+function m(x){x=x||0;return x.toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:2}).replace(/\.(\d)$/,'.$10')}
+function tax(t,b){var lo=0,s=0;b.forEach(function(x){if(t>lo)s+=(Math.min(t,x[0])-lo)*x[1];lo=x[0]});return Math.round(s*100)/100}
+function slip(){var b=n($('basic').value),a=n($('allow').value);
+ if(isNaN(b)||isNaN(a)){$('e1').textContent='Please use numbers only, for example 4000.';$('gain').textContent='–';$('gainy').textContent='';$('slip').innerHTML='';return}
+ $('e1').textContent='';
+ var ns=Math.round(b*L.nassit*100)/100,t=b+a-ns,o=tax(t,L.now),w=tax(t,L.next[read]),g=o-w;
+ $('gain').textContent='NLe '+m(g);
+ $('gainy').textContent=g>0?'NLe '+m(g*12)+' over the year':(t<=600?'No PAYE is due at this pay in either year.':'');
+ $('slip').innerHTML=[['Gross pay',b+a,b+a],['NASSIT, 5% of basic',-ns,-ns],['PAYE',-o,-w]].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+m(r[1]).replace('-','\u2212')+'</td><td>'+m(r[2]).replace('-','\u2212')+'</td></tr>'}).join('')+'<tr class="sum"><td>Take-home</td><td>'+m(t-o)+'</td><td>'+m(t-w)+'</td></tr>'}
+function months(y){var r=L.leave;return y*(y>=r.longFrom?r.long:r.base)}
+function leave(){var g=n($('gross').value),y=n($('years').value);
+ if(isNaN(g)||isNaN(y)||y>60){$('e2').textContent='Please use numbers only, and years up to 60.';$('eos').textContent='–';$('eosw').textContent='';return}
+ y=Math.floor(y);$('e2').textContent='';var k=months(y);
+ $('eos').textContent='NLe '+m(g*k);
+ $('eosw').textContent=m(k)+(k==1?' month':' months')+' of pay.'+(y==L.leave.longFrom-1?' One more year makes it NLe '+m(g*months(y+1))+'.':'');
+ var h='';for(var i=1;i<=20;i++)h+='<i class="'+(i>=L.leave.longFrom?'long ':'')+(i==y?'me':'')+'" style="height:'+(months(i)/30*100)+'%"></i>';$('steps').innerHTML=h}
+var out=[];
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function team(){var bad=[],sum=0,ten=[];out=[];
+ $('team').value.split('\n').forEach(function(l,i){if(!l.trim())return;var q=l.trim().match(/^(.+?)\s*[,;\t]\s*(?:NLe\s*)?(\d[\d,. ]*?)\s*[,;\t]\s*(\S+)$/i),ok=false,p,g,d;
+  if(q){p=[q[1].replace(/^"|"$/g,'')];g=n(q[2]);d=q[3].match(/^(\d{4})-(\d\d?)-(\d\d?)$/);if(!d){d=q[3].match(/^(\d\d?)\/(\d\d?)\/(\d{4})$/);if(d)d=[0,d[3],d[2],d[1]]}
+   if(d&&!isNaN(g)){var D=new Date(Date.UTC(+d[1],d[2]-1,+d[3]));ok=D.getUTCMonth()==d[2]-1&&D.getUTCDate()==+d[3]&&+d[1]>1950&&+d[1]<=2027}}
+  if(!ok){bad.push(i+1);return}
+  var y=2027-d[1]; /* every anniversary in 2027 has passed by 31 December */
+  var k=months(y);sum+=g*k;if(y==L.leave.longFrom)ten.push(p[0]);out.push([p[0],y,k,g*k])});
+ $('e3').textContent=bad.length?'Line '+bad.join(', ')+' was left out. Write it like this: Worker A, 2400, 2024-03-01':'';
+ $('tot').textContent='NLe '+m(sum);
+ $('totw').textContent=ten.length?ten.join(', ')+(ten.length>1?' reach':' reaches')+' ten years during 2027, when the higher rate begins.':'Nobody on the list reaches ten years during 2027.';
+ $('rows').innerHTML=out.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td><td>'+m(r[2])+'</td><td>'+m(r[3])+'</td></tr>'}).join('')}
+$('csv').onclick=function(){var safe=function(s){return '"'+(/^[=+\-@]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'};
+ var t='Name,Years at end of 2027,Months owed,Amount NLe\r\n'+out.map(function(r){return safe(r[0])+','+r[1]+','+r[2]+','+r[3].toFixed(2)}).join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='leaving-pay-2027.csv';document.body.appendChild(a);a.click();a.remove()};
+if(L.confirmed)document.querySelector('[data-choice]').hidden=true;
+$('pickA').innerHTML=[['stay','The other bands stay: 20% from 1,200, 25% from 1,800, 30% from 2,400'],['shift','Every band moves up by 600: 15% from 1,200, 20% from 1,800, 25% from 2,400, 30% from 3,000']].map(function(r){return '<label><input type="radio" name="r" value="'+r[0]+'"'+(r[0]==read?' checked':'')+'><span>'+r[1]+'</span></label>'}).join('');
+$('pickA').onchange=function(e){read=e.target.value;slip()};
+['basic','allow'].forEach(function(i){$(i).oninput=slip});['gross','years'].forEach(function(i){$(i).oninput=leave});$('team').oninput=team;
+var T=['2','3','1'];function show(k){T.forEach(function(x){$('t'+x).setAttribute('aria-selected',x==k);$('t'+x).tabIndex=x==k?0:-1;$('p'+x).hidden=x!=k})}
+T.forEach(function(x,i){$('t'+x).onclick=function(){show(x)};$('t'+x).onkeydown=function(e){var d=e.key=='ArrowRight'?1:e.key=='ArrowLeft'?2:0;if(d){var k=T[(i+d)%3];show(k);$('t'+k).focus()}}});
+slip();leave();team();
+})();
+</script>
+</body>
+</html>
