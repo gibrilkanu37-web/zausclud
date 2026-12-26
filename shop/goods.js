@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "pot", name: "Today's Pot: your daily menu picture, made on your phone", price: 20, days: "1 day", pic: "img/pot.jpg", playText: "Try it now",
+      play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/todays-pot/index.html",
+      what: "For kitchens, bakeries and food sellers. Type what is cooking and what it costs, and share a finished picture to WhatsApp Status. When a dish runs out, mark it finished and share again.",
+      get: ["Your kitchen's name on the bowl and your order number saved", "Your own photo of the food, or one of our drawn bowls. Five colours, two shapes", "Paid once, with no monthly charge. NLe 500 if you pay in Freetown", "Several branches: one colour for each. Ask for a price"],
+      sample: "Sample. The kitchen is invented. Others may license it too." },
     { id: "section25", name: "Section 25 file: the yearly report on your end-of-service account", price: 150, days: "1 day", pic: "img/section25.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/section-25/index.html",
       what: "For employers in Sierra Leone and the firms that advise them. Enter the account and the staff list, and get the status report for the Commissioner of Labour, the schedule of workers and the withdrawal notice.",
