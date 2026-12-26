@@ -143,7 +143,7 @@ function sha(str){const b=[...new TextEncoder().encode(str)],l=b.length*8,K=[],H
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>AB[x%31]).join("");
 const blank=()=>({v:1,id:rnd(6),key:rnd(24),ev:{...S.event},look:S.look,tiers:S.tiers.map(t=>({...t})),tickets:[],used:{},order:[],cash:[],door:false});
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!D||!D.id||!D.tiers)D=blank();
+if(!D||!D.id||!D.key||!D.ev||!Array.isArray(D.tiers)||!D.tiers.length)D=blank();else D=Object.assign(blank(),D);
 let saveOK=true,raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
 function sync(){try{const x=localStorage.getItem(KEY);if(x&&x!==raw){raw=x;D=JSON.parse(x);return true}}catch(e){}return false}
 function keep(){try{raw=JSON.stringify(D);localStorage.setItem(KEY,raw);saveOK=true}catch(e){if(saveOK)say("This browser does not keep data. Save a copy before you close the page.");saveOK=false}}
@@ -212,18 +212,18 @@ $("sheetb").onclick=async()=>{const b=$("sheetb");b.disabled=true;await ready;co
 /* Gate */
 let ac;function beep(ok){try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?880:180;o.type=ok?"sine":"square";g.gain.value=.18;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.12:.45))}catch(e){}if(navigator.vibrate)navigator.vibrate(ok?60:[180,80,180])}
 function verdict(ok,a,b,by){const v=$("verdict");v.className=ok===null?"":ok?"go":"stop";v.textContent="";v.append(el("strong",a));if(b)v.append(el("span",b));if(by){const c=el("canvas");c.width=1080;c.height=252;cloth(c.getContext("2d"),0,0,1080,252,by,LOOKS[D.look]);c.setAttribute("role","img");c.setAttribute("aria-label","The cloth this ticket must show");v.append(c)}if(ok!==null)beep(ok)}
-function check(input){sync();let s=String(input).trim(),qr=/^DB:([^:]+):(.+)$/.exec(s);if(qr){if(qr[1]!==D.id)return verdict(false,"Other event","This ticket was made for another event, or by another Door Book.");s=qr[2]}
+function check(input,typed){sync();let s=String(input).trim(),qr=/^DB:([^:]+):(.+)$/.exec(s);if(qr){if(qr[1]!==D.id)return verdict(false,"Other event","This ticket was made for another event, or by another Door Book.");s=qr[2]}
  const m=/^([A-F])(\d{4})([2-9A-Z]{5})$/.exec(s.toUpperCase().replace(/[^A-Z0-9]/g,""));if(!m)return verdict(false,"Not a ticket","A code looks like A0001-XXXXX.");
  const t=let4(0).charCodeAt(0),i=m[1].charCodeAt(0)-t,n=+m[2],c=m[1]+m[2]+"-"+m[3];if(!D.tiers[i]||n<1||code(i,n)!==c)return verdict(false,"Not our ticket","The code "+c+" is wrong. Do not let it in.");
  const by=sig(i,n),nm=D.tiers[i].name+", No. "+n,k=D.tickets.find(x=>x.t===i&&x.n===n),who=k&&k.who?", "+k.who:"";
- if(D.used[c]&&D.order[D.order.length-1]===c&&Date.now()-D.used[c]<20000)return verdict(null,"Just let in",nm+who+", a moment ago. If this is a second person with the same picture, stop them.",by);
+ if(!typed&&D.used[c]&&D.order[D.order.length-1]===c&&Date.now()-D.used[c]<20000)return verdict(null,"Just let in",nm+who+", a moment ago. If this is a second person with the same picture, stop them.",by);
  if(D.used[c])return verdict(false,"Already in",nm+who+" came in at "+clock(D.used[c])+".",by);
  if((k&&k.off)||(D.cancel||[]).includes(c))return verdict(false,"Cancelled",nm+who+" was cancelled by the organiser.",by);
  const o=D.only==null?"":String(D.only);if(o!==""&&D.tiers[o]&&+o!==i)return verdict(false,"Other gate",nm+". This gate takes "+D.tiers[o].name+" only.",by);
  D.used[c]=Date.now();D.order.push(c);keep();verdict(true,"Let in",nm+who+". The ticket must show this cloth:",by);undoB()}
 function undoB(){$("undo").disabled=!D.order.length}
 $("undo").onclick=()=>{sync();const c=D.order.pop();if(c){delete D.used[c];keep();verdict(null,"Entry undone",c+" can come in again.")}undoB()};
-$("typed").onsubmit=e=>{e.preventDefault();const v=$("code").value;if(v.trim()){check(v);$("code").value="";$("verdict").scrollIntoView({block:"nearest"})}};
+$("typed").onsubmit=e=>{e.preventDefault();const v=$("code").value;if(v.trim()){check(v,true);$("code").value="";$("verdict").scrollIntoView({block:"nearest"})}};
 let stream=null,loop=0,lastQ="",lastT=0,det=null;
 async function camera(on){if(!on){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;loop++;$("cam").hidden=true;$("camb").textContent="Start the camera";return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return say("This page address cannot use the camera. Type the code instead.");

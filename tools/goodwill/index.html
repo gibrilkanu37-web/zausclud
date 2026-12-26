@@ -63,7 +63,7 @@ const OCC=[["New Year","Happy New Year","2027","To our customers, our staff and 
 ["Anniversary","Thank you for ten years","10","Our customers built this company with us. Thank you for ten years, and welcome to the next ten."]];
 const LOOKS=[["cloth","Cloth"],["number","Large number"],["dawn","Sunrise"]];
 const SIZES=[["quarter","Quarter page"],["half","Half page"],["fb","Facebook post, 1080 × 1080",1080,1080],["st","WhatsApp Status, 1080 × 1920",1080,1920],["w1","Website banner, 970 × 250",970,250],["w2","Website banner, 728 × 90",728,90],["w3","Website box, 300 × 250",300,250]];
-const START={name:"Kissy Road Hardware",sign:"Management and staff",foot:"Kissy Road, Freetown",occ:0,head:OCC[0][1],big:OCC[0][2],msgt:OCC[0][3],look:"number",col:"#1c4fa0",tone:"bw",size:"quarter",mm:{quarter:SITE.quarter,half:SITE.half}};
+const START={name:"Kissy Road Hardware",sign:"Management and staff",foot:"Kissy Road, Freetown",occ:0,head:OCC[0][1],big:OCC[0][2],msgt:OCC[0][3],look:"number",col:"#1c4fa0",tone:"bw",tone2:"col",size:"quarter",mm:{quarter:SITE.quarter,half:SITE.half}};
 let S={...START},logo=null;
 try{const o=JSON.parse(localStorage.getItem(KEY));const ok=a=>Array.isArray(a)&&a.length==2&&a.every(v=>Number.isFinite(v)&&v>=40&&v<=560);
  if(o&&typeof o=="object")for(const k in START)if(k=="mm"){if(o.mm&&ok(o.mm.quarter)&&ok(o.mm.half))S.mm=o.mm}else if(typeof o[k]==typeof START[k])S[k]=o[k];if(!/^#[0-9a-f]{6}$/i.test(S.col))S.col=START.col;if(!OCC[S.occ])S.occ=0;if(!SIZES.some(z=>z[0]==S.size))S.size="quarter"}catch(e){}
@@ -118,7 +118,7 @@ function draw(cv,W,H,plain){least=99;cv.width=W;cv.height=H;const g=cv.getContex
   if(S.look=="cloth")cloth(g,0,0,L,H,H/22,P,S.name);else if(S.look=="dawn")dawn(g,0,0,L,H,P,H/40,1);else{g.fillStyle=P.light;g.fillRect(0,0,L,H);numeral(g,S.big,L*.05,H*.12,L*.9,H*.76,P,H/42)}
   const x=L+p*1.4,w=W-x-p*1.4-(lw?lw+p:0);
   if(small){text(g,S.head,x,H*.1,w,H*.42,{f:"d",max:H*.42,c:P.main,rows:1,v:"m"});text(g,"from "+S.name,x,H*.54,w,H*.34,{f:"b",max:H*.27,c:P.ink,rows:1,v:"m"})}
-  else{text(g,S.head,x,H*.08,w,H*.27,{f:"d",max:H*.25,c:P.main,rows:1,v:"m",lh:1.05});text(g,S.msgt,x,H*.37,w,H*.33,{f:"m",max:H*.082,c:P.ink,v:"m",lh:1.28});text(g,S.name,x,H*.74,w,H*.17,{f:"b",max:H*.125,c:P.ink,rows:1,v:"m"})}
+  else{text(g,S.head,x,H*.08,w,H*.27,{f:"d",max:H*.25,c:P.main,rows:1,v:"m",lh:1.05});text(g,S.msgt,x,H*.37,w,H*.33,{f:"m",max:H*.082,c:P.ink,v:"m",lh:1.28});const sg=sign.filter(Boolean).join("  ·  ");text(g,S.name,x,H*(sg?.7:.74),w,H*(sg?.15:.17),{f:"b",max:H*.125,c:P.ink,rows:1,v:"m"});if(sg)text(g,sg,x,H*.855,w,H*.085,{f:"m",max:H*.062,c:P.ink,rows:1,v:"m"})}
   mark(g,W-p*1.4-lw,p,lw,H-2*p,"right");g.strokeStyle=P.ink;g.lineWidth=Math.max(2,H*.012);g.strokeRect(g.lineWidth/2,g.lineWidth/2,W-g.lineWidth,H-g.lineWidth)
  }else if(ar>1.25){ // half page: picture left, words right
   const b=u*2.4,L=W*.46;
@@ -145,7 +145,7 @@ function draw(cv,W,H,plain){least=99;cv.width=W;cv.height=H;const g=cv.getContex
  if(S.tone=="bw"){const d=g.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2]);g.putImageData(d,0,0)}}
 const isPage=()=>S.size=="quarter"||S.size=="half";
 function px(full){const z=SIZES.find(z=>z[0]==S.size);if(!isPage())return[z[2],z[3]];const[w,h]=S.mm[S.size],k=full?300/25.4:110/25.4;return[Math.round(w*k),Math.round(h*k)]}
-let tick=0;function show(){cancelAnimationFrame(tick);tick=requestAnimationFrame(()=>{const[w,h]=px();draw($("c"),w,h);$("small").textContent=least<(isPage()?6:10)?`Some words are very small here (${least.toFixed(0)} ${isPage()?"points":"pixels"}). Shorten the message or take a larger size.`:"";$("mm").hidden=$("mmq").hidden=!isPage();$("pdf").hidden=!isPage();$("nologo").hidden=!logo;$("big").disabled=S.look!="number";$("col").disabled=S.tone=="bw"})}
+let tick=0;function show(){cancelAnimationFrame(tick);tick=requestAnimationFrame(()=>{const[w,h]=px();draw($("c"),w,h);$("small").textContent=least<(isPage()?6:10)?`Some words are very small here (${least.toFixed(0)} ${isPage()?"points":"pixels"}). Shorten the message or take a larger size.`:"";const noSign=(S.size=="w2"||S.size=="w3")&&(S.sign.trim()||S.foot.trim()),noMsg=S.size=="w2"&&S.msgt.trim();if(noSign||noMsg)$("small").textContent=("This size has no room for "+(noMsg?"the message"+(noSign?", the signer or the address":""):"the signer or the address")+". "+$("small").textContent).trim();$("mm").hidden=$("mmq").hidden=!isPage();$("pdf").hidden=!isPage();$("nologo").hidden=!logo;$("big").disabled=S.look!="number";$("col").disabled=S.tone=="bw"})}
 const say=t=>{$("msg").textContent=t};
 const fname=e=>((S.name.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"advert")+"-"+S.size+"."+e);
 const give=(b,n)=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
@@ -160,9 +160,9 @@ async function makePDF(){const c=document.createElement("canvas"),[w,h]=px(true)
 OCC.forEach((o,i)=>$("occ").append(new Option(o[0],i)));SIZES.forEach(z=>$("size").append(new Option(z[1],z[0])));
 $("look").innerHTML=LOOKS.map(l=>`<label><input type="radio" name="look" value="${l[0]}"><span>${l[1]}</span></label>`).join("");
 function load(){for(const k of["name","sign","foot","head","big","msgt","col","tone","size","occ"])$(k).value=S[k];const r=document.querySelector(`[name=look][value="${S.look}"]`)||document.querySelector("[name=look]");r.checked=true;S.look=r.value;if(isPage()){$("w").value=S.mm[S.size][0];$("h").value=S.mm[S.size][1]}}
-for(const k of["name","sign","foot","head","big","msgt","col","tone"])$(k).addEventListener("input",()=>{S[k]=$(k).value;keep();show()});
+for(const k of["name","sign","foot","head","big","msgt","col","tone"])$(k).addEventListener("input",()=>{S[k]=$(k).value;keep();show();if($(k).maxLength>0&&$(k).value.length>=$(k).maxLength)say(`That box is full at ${$(k).maxLength} letters. Check that the end of your text is still there.`)});
 $("occ").onchange=()=>{const was=OCC[S.occ],o=OCC[S.occ=+$("occ").value];let kept=false;["head","big","msgt"].forEach((k,i)=>{if(!S[k].trim()||S[k]===was[i+1])S[k]=o[i+1];else kept=true});load();keep();show();say(kept?"Your own wording was kept. Clear a box and choose the occasion again to get its text.":"")};
-$("size").onchange=()=>{const p=isPage();S.size=$("size").value;if(isPage()!=p)S.tone=isPage()?"bw":"col";load();keep();show()};
+$("size").onchange=()=>{const p=isPage();S.size=$("size").value;if(isPage()!=p){const t=S.tone;S.tone=S.tone2;S.tone2=t}load();keep();show()};
 document.querySelectorAll("[name=look]").forEach(r=>r.onchange=()=>{S.look=r.value;keep();show()});
 for(const[i,k]of[["w",0],["h",1]])$(i).onchange=()=>{const v=Math.min(k?560:400,Math.max(40,+$(i).value||SITE[S.size][k]));$(i).value=v;S.mm={...S.mm,[S.size]:S.mm[S.size].map((o,j)=>j==k?v:o)};keep();show()};
 $("logo").onchange=()=>{const f=$("logo").files[0];$("logo").value="";if(!f)return;const m=new Image,u=URL.createObjectURL(f);m.onload=()=>{logo=m;if(!m.width)return;say("Logo added.");show()};m.onerror=()=>say("That file did not open as a picture. Try a PNG or JPG.");m.src=u};

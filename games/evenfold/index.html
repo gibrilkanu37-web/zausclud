@@ -160,7 +160,7 @@ const CH=[
 const ALL=[];CH.forEach(([k,n],c)=>LEVELS[k].forEach((l,i)=>ALL.push({w:l[0],h:l[1],c:l[2],best:l[3],kind:k,ch:c,name:n+" "+(i+1),id:k+i})));
 const $=id=>document.getElementById(id),cv=$("cv"),g=cv.getContext("2d");
 const store={get(){try{return JSON.parse(localStorage.getItem("evenfold")||"{}")}catch(e){return{}}},set(o){try{localStorage.setItem("evenfold",JSON.stringify(o))}catch(e){}}};
-let save=store.get();save.done=save.done||{};let sound=save.sound!==false;
+let save=store.get();if(!save||typeof save!=="object"||Array.isArray(save))save={};if(!save.done||typeof save.done!=="object")save.done={};if(!Number.isInteger(save.at)||save.at<0)save.at=0;let sound=save.sound!==false;
 const still=matchMedia("(prefers-reduced-motion:reduce)");
 let L,cur,hist,anim=null,sel=null,hintSel=null,won=false,look,idx=0,shown=0,winT=0;
 const q=v=>{ // number as text, quarters as fractions
