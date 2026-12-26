@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "door", name: "Door Book: tickets for your event, and a gate that lets each one in once", price: 45, days: "1 day", pic: "img/door.jpg", playText: "Try it now",
+      play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/door-book/index.html",
+      what: "For people who sell tickets by phone. Make a numbered ticket, send it by WhatsApp or print it, and check it at the gate with a phone. A ticket shown twice at the same gate phone is refused.",
+      get: ["Your event and prices saved, as many events as you like", "Every ticket has its own woven pattern, which the gate phone shows too", "Counts who came in and what cash the gate should hold", "A code by email takes SAMPLE off. Paid once, no share of your ticket sales. NLe 1,000 if you pay in Freetown"],
+      sample: "Sample. The concert is invented. Not yet tried on a real phone, so test yours before the day. Two gates need two kinds of ticket. Others may license it too." },
     { id: "year", name: "Year Sheet: 2027 calendars for a print shop's customers", price: 65, days: "1 day", pic: "img/year.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/year-sheet/index.html",
       what: "For print and branding shops. Type a customer's name and number, add the logo, and get a calendar file for the press: a wall sheet, a 13-page desk flip or a pocket card.",
