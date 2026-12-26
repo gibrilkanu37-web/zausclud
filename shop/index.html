@@ -77,6 +77,8 @@ if(S.email){$('acts').innerHTML='<a class="btn" id="go">Open in email</a><button
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').textContent);$('note').textContent='Copied. Send it to '+S.email}catch{getSelection().selectAllChildren($('txt'));$('note').textContent='Selected. Copy it and send it to '+S.email}}}
 else{$('note').textContent='The order desk opens soon.';$('mail').textContent='The order desk opens soon.'}
 $('form').addEventListener('input',show);$('form').addEventListener('submit',e=>e.preventDefault());
+// inner links scroll by themselves, so that they also work when the page is shown through a preview address
+document.addEventListener('click',e=>{const l=e.target.closest('a[href]');if(!l||l.id==='go'||l.hash.length<2)return;const to=document.getElementById(l.hash.slice(1));if(to){e.preventDefault();to.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){$('what').value=b.dataset.id;show()}});show();
 // the film plays silently in the window, and with sound when it is tapped
 const F=window.FILM,d=F.SAMPLE,T=F.plan(d).total,a=$('w').getContext('2d'),c=$("reel")?.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;a.scale(.5,.5);
