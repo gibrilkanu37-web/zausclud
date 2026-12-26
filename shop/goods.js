@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "year", name: "Year Sheet: 2027 calendars for a print shop's customers", price: 65, days: "1 day", pic: "img/year.jpg", playText: "Try it now",
+      play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/year-sheet/index.html",
+      what: "For print and branding shops. Type a customer's name and number, add the logo, and get a calendar file for the press: a wall sheet, a 13-page desk flip or a pocket card.",
+      get: ["Your shop's name at the top, and as many customers as you like", "PDF with 3 mm bleed and cutting marks. Colours in CMYK, logos as supplied", "Sierra Leone's 2027 holidays filled in and open to change. Set up for another country on request", "Paid once, with no monthly charge. NLe 1,500 if you pay in Freetown"],
+      sample: "Sample. The hardware shop is invented. Not yet tried on a real press, so print one sheet first. Others may license it too." },
     { id: "pot", name: "Today's Pot: your daily menu picture, made on your phone", price: 20, days: "1 day", pic: "img/pot.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/todays-pot/index.html",
       what: "For kitchens, bakeries and food sellers. Type what is cooking and what it costs, and share a finished picture to WhatsApp Status. When a dish runs out, mark it finished and share again.",
