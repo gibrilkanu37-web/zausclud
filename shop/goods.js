@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "section25", name: "Section 25 file: the yearly report on your end-of-service account", price: 150, days: "1 day", pic: "img/section25.jpg", playText: "Try it now",
+      play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/section-25/index.html",
+      what: "For employers in Sierra Leone and the firms that advise them. Enter the account and the staff list, and get the status report for the Commissioner of Labour, the schedule of workers and the withdrawal notice.",
+      get: ["Checks the account against the bank statement and shows any shortfall", "Flags withdrawals made without prior notice", "Your firm's name and colour, for all your clients. NLe 3,500 if you pay in Freetown", "One employer only: $50, or NLe 1,200 in Freetown"],
+      sample: "Sample. The company and workers are invented. The layout is ours: the Act does not give a form in Section 25." },
     { id: "gate", name: "School fees register with a gate list", price: 110, days: "1 day", pic: "img/gate.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/gate-list/index.html",
       what: "For private schools. See who has paid and who still owes, stop one payment reference being used twice, and print the list for the gate on the first morning of term.",
