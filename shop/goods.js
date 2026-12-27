@@ -18,7 +18,7 @@ window.SHOP = {
     { id: "goodwill", name: "Goodwill Desk: greeting adverts for a newspaper or news site", price: 22, days: "1 day", pic: "img/goodwill.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/goodwill/index.html",
       what: "For publishers who sell greeting space to companies. Type the company's name and message, add the logo, and save the finished advert for the page, the website and Facebook.",
-      get: ["Print PDF at 300 dots per inch in grey or RGB colour, in your own page sizes", "Website banners at 970 × 250, 728 × 90 and 300 × 250, and pictures for Facebook and WhatsApp", "New Year, Independence Day, Eid, Easter, Christmas, congratulations and anniversaries", "Your paper's name on top. Paid once, NLe 500 if you pay in Freetown"],
+      get: ["Print PDF at 300 dots per inch in grey or RGB colour, in your own page sizes", "Website banners at 970 × 250, 728 × 90 and 300 × 250, and pictures for Facebook and WhatsApp", "New Year, Independence Day, Eid, Easter, Christmas, congratulations and anniversaries", "Greeting Wall with it: one page of paid greetings for your website, each one marked as paid, to which you can add until midnight", "Your paper's name on top. Paid once, NLe 500 if you pay in Freetown"],
       sample: "Sample. The companies are invented. Not yet tried on a real press, so print one first. Others may license it too." },
     { id: "door", name: "Door Book: tickets for your event, and a gate that lets each one in once", price: 45, days: "1 day", pic: "img/door.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/door-book/index.html",
