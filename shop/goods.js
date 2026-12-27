@@ -7,7 +7,7 @@ window.SHOP = {
   groups: [["films", "Films and characters"], ["games", "Games for your site"], ["tools", "Tools you can try right now"], ["made", "Made for you"]],
   goods: [
     { id: "fight", group: "films", name: "A fight film with characters of your own", price: 60, days: "5 days", pic: "img/fight.jpg", playText: "Watch the film",
-      play: "https://www.youtube.com/@zausclud",
+      play: "https://www.youtube.com/watch?v=YQ-3sPUgBi8",
       what: "For a game, a book, a team or a brand mascot. Two fighters made for you, a yard to fight in, one turn that nobody expects, and a sound on every hit.",
       get: ["An upright film of about 25 seconds, 1080 × 1920, with sound and captions", "Two characters in your colours, and they belong to you", "You see both fighters standing still before you pay anything", "One round of changes"],
       sample: "Sample. Our own fighters, from our game Yesterblade. Built with code and AI tools. No famous characters, whoever asks." },
