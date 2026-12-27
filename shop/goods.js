@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "skeleton", name: "A 3D creature that moves, for your film, game or AR scene", price: 160, days: "3 days", pic: "img/skeleton.jpg", playText: "See it move",
+      play: "https://raw.githubusercontent.com/gibrilkanu37-web/zausclud/main/films/skeleton/film.mp4",
+      what: "A creature or prop built for you, with joints, textures, sound and a short scene of four to eight seconds. The picture is our own dinosaur skeleton, which you can also license as it is.",
+      get: ["The film with sound at 1920 × 1080, and one still", "The model for game engines as FBX and GLB, with its movement and textures, and the Blender file", "One round of changes: timing, camera, colours"],
+      sample: "Sample. An invented species, not a scientific reconstruction. Built with code and AI tools. Not yet tried inside Unity or Unreal, and anything wrong there is put right free. Others may license it too." },
     { id: "fence", name: "Fence Planner: customers draw the yard, you get the measurements", price: 180, days: "3 days", pic: "img/fence.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/fence-planner/index.html",
       what: "For fence companies. A customer taps out the yard on a phone, types the real lengths and sees the fence standing. You receive every side, the sections, the posts by kind and the gates.",
