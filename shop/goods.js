@@ -5,6 +5,11 @@ window.SHOP = {
   email: "gibrilkanu37@gmail.com",
   pay: "",
   goods: [
+    { id: "fence", name: "Fence Planner: customers draw the yard, you get the measurements", price: 180, days: "3 days", pic: "img/fence.jpg", playText: "Try it now",
+      play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/fence-planner/index.html",
+      what: "For fence companies. A customer taps out the yard on a phone, types the real lengths and sees the fence standing. You receive every side, the sections, the posts by kind and the gates.",
+      get: ["Set to your styles, heights, colours, gate sizes and post spacing", "One file that sits in a page of your own website, in feet or metres", "The request opens in the customer's own email, addressed to you. No monthly charge", "The plan saved as one picture, seen from above and standing"],
+      sample: "Sample. The yard is invented. Lengths come from the customer, so check them on site. Others may license it too." },
     { id: "goodwill", name: "Goodwill Desk: greeting adverts for a newspaper or news site", price: 22, days: "1 day", pic: "img/goodwill.jpg", playText: "Try it now",
       play: "https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/tools/goodwill/index.html",
       what: "For publishers who sell greeting space to companies. Type the company's name and message, add the logo, and save the finished advert for the page, the website and Facebook.",
