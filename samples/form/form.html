@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library of Things borrowing form, Harbor Lane Public Library (sample)</title>
+<meta name="description" content="Sample form for an invented library: borrow tools, games and equipment.">
+<style>
+@page{size:Letter;margin:11mm 17mm 14mm;@bottom-left{content:"SAMPLE. Harbor Lane Public Library is invented.";font:8.5pt "DejaVu Sans",sans-serif;color:#444}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8.5pt "DejaVu Sans",sans-serif;color:#444}}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#1a1f24;font:1.0625rem/1.5 "Liberation Sans",Arial,sans-serif}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:10px;z-index:2}
+main{max-width:44rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+.tag{font-weight:700;color:#7a2400;margin:0 0 .5rem}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 .5rem;color:#0f3d4c}
+h2{font-size:1.25rem;margin:1.8rem 0 .5rem;color:#0f3d4c}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:700;padding:0;margin:.9rem 0 .3rem}
+.f{margin:.8rem 0}.f label{display:block;font-weight:700;margin-bottom:.2rem}.h{display:block;font-weight:400;color:#454d55}
+input[type=text],input[type=email],input[type=tel]{width:100%;height:2.75rem;padding:.4rem .6rem;font:inherit;border:1.5px solid #59636c;border-radius:3px;background:#fff;color:inherit}
+.short input{max-width:16rem}
+.c{display:flex;gap:.7rem;align-items:flex-start;margin:.35rem 0;padding:.3rem 0}.c input{width:1.4rem;height:1.4rem;margin:.1rem 0 0;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+:focus-visible{outline:3px solid #b34700;outline-offset:2px}
+.e{color:#a01212;font-weight:700;margin:.25rem 0 0}[aria-invalid=true]{border-color:#a01212!important;border-width:2.5px!important}
+#sum{border:3px solid #a01212;padding:1rem;margin:1rem 0}#sum h2{margin:0 0 .4rem;color:#a01212}#sum a{color:#a01212}
+#ok{border:3px solid #17603a;padding:1rem;margin:1rem 0}#ok h2{margin:0;color:#17603a}
+button{font:inherit;font-weight:700;min-height:2.9rem;padding:.6rem 1.2rem;margin:1rem .6rem 0 0;border:2px solid #0f3d4c;background:#0f3d4c;color:#fff;border-radius:3px;cursor:pointer}button.s{background:#fff;color:#0f3d4c}
+li{margin:.25rem 0}
+@media(max-width:34rem){.two{grid-template-columns:minmax(0,1fr)}}
+@media print{body{font-size:10.5pt;line-height:1.27}main{max-width:none;padding:0}.screen,.skip,button{display:none!important}h1{font-size:19pt}h2{font-size:13pt;margin:3.6mm 0 .6mm;break-after:avoid}.f{margin:1.4mm 0;break-inside:avoid}input[type=text],input[type=email],input[type=tel]{height:8mm;padding:1mm 2mm;font-size:11pt}.c{margin:0;padding:.6mm 0}.c input{width:4.6mm;height:4.6mm}legend{margin:1mm 0}p,ol{margin:1.2mm 0}li{margin:.3mm 0}h1{margin:0 0 1mm}#items{display:block}}
+</style></head><body>
+<a class="skip" href="#main">Skip to the form</a>
+<main id="main">
+<p class="tag">SAMPLE. The library is invented.</p>
+<h1>Library of Things borrowing form</h1>
+<p>Harbor Lane Public Library. Fill this in once, before you borrow your first item. Every question needs an answer unless it says "optional".</p>
+<div id="msg" class="screen"></div>
+<form id="f" novalidate>
+<h2>1. About you</h2>
+<div class="f"><label for="name">Full name</label><input type="text" id="name" name="name" autocomplete="name" required data-m="Enter your full name"></div>
+<div class="two">
+<div class="f"><label for="card">Library card number <span class="h" id="card-h">14 digits, on the back of your card</span></label><input type="text" id="card" name="card" inputmode="numeric" aria-describedby="card-h" required data-m="Enter your library card number"></div>
+<div class="f"><label for="phone">Phone (optional) <span class="h">With area code</span></label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
+</div>
+<div class="f"><label for="email">Email <span class="h">We use it for due-date reminders</span></label><input type="email" id="email" name="email" autocomplete="email" required data-m="Enter your email address, like name@example.com"></div>
+<h2>2. What you want to borrow</h2>
+<fieldset id="items"><legend>Choose up to three</legend>
+<div class="c"><input type="checkbox" id="i1" name="sewing" value="Yes"><label for="i1">Sewing machine</label></div>
+<div class="c"><input type="checkbox" id="i2" name="telescope" value="Yes"><label for="i2">Telescope</label></div>
+<div class="c"><input type="checkbox" id="i3" name="drill" value="Yes"><label for="i3">Cordless drill</label></div>
+<div class="c"><input type="checkbox" id="i4" name="projector" value="Yes"><label for="i4">Projector and screen</label></div>
+<div class="c"><input type="checkbox" id="i5" name="games" value="Yes"><label for="i5">Board game box</label></div>
+</fieldset>
+<div class="f short"><label for="pick">Pick-up date <span class="h">Month, day and year, for example 2/15/2027</span></label><input type="text" id="pick" name="pickup" required data-m="Enter a pick-up date, for example 2/15/2027"></div>
+<h2>3. The rules</h2>
+<ol><li>You may keep an item for seven days and renew it once.</li><li>Bring it back to the front desk, with all its parts, while the library is open.</li><li>Stop using an item that is damaged or unsafe, and tell us.</li><li>You pay for an item that is lost or broken through carelessness.</li></ol>
+<div class="c"><input type="checkbox" id="agree" name="agree" value="Yes" required data-m="Tick the box to agree to the rules"><label for="agree">I have read the rules and I agree to them.</label></div>
+<h2>4. Sign</h2>
+<div class="two">
+<div class="f"><label for="sign">Signature <span class="h">Type your name, or sign on paper</span></label><input type="text" id="sign" name="signature" required data-m="Type your name to sign"></div>
+<div class="f"><label for="date">Date signed <span class="h">Month, day and year</span></label><input type="text" id="date" name="date" required data-m="Enter the date you signed"></div>
+</div>
+<div class="f"><label for="parent">Parent or guardian's signature (optional) <span class="h">Needed only if the borrower is under 18</span></label><input type="text" id="parent" name="parent"></div>
+<div class="screen"><button type="submit">Check my form</button><button type="button" class="s" id="print">Print or save it</button></div>
+</form>
+</main>
+<script>
+(function(){var f=document.getElementById('f'),msg=document.getElementById('msg');
+function clear(){msg.innerHTML='';[].forEach.call(f.querySelectorAll('.e'),function(x){x.remove()});[].forEach.call(f.querySelectorAll('[aria-invalid]'),function(x){x.removeAttribute('aria-invalid');var d=(x.getAttribute('aria-describedby')||'').split(' ').filter(function(i){return i&&i!==x.id+'-e'}).join(' ');d?x.setAttribute('aria-describedby',d):x.removeAttribute('aria-describedby')})}
+function bad(x,t,list){var p=document.createElement('p');p.className='e';p.id=x.id+'-e';p.textContent='Error: '+t;var box=x.closest('.f')||x.closest('fieldset')||x.closest('.c');if(box.className==='c')box.after(p);else box.appendChild(p);x.setAttribute('aria-invalid','true');x.setAttribute('aria-describedby',((x.getAttribute('aria-describedby')||'')+' '+p.id).trim());list.push([x.id,t])}
+f.addEventListener('submit',function(ev){ev.preventDefault();clear();var L=[];
+[].forEach.call(f.elements,function(x){
+ if(x.id==='i1'){var n=f.querySelectorAll('#items input:checked').length;if(n<1)bad(x,'Choose at least one item',L);if(n>3)bad(x,'Choose no more than three items',L);return}
+ if(!x.dataset||!x.dataset.m)return;var v=x.value.trim();
+ var ok=x.type==='checkbox'?x.checked:!!v;
+ if(ok&&x.id==='card')ok=/^\d{14}$/.test(v.replace(/\s/g,''));
+ if(ok&&x.id==='email')ok=/^\S+@\S+\.\S+$/.test(v);
+ if(ok&&(x.id==='pick'||x.id==='date')){var m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);var d=m&&new Date(+m[3],m[1]-1,+m[2]);ok=!!m&&d.getMonth()===m[1]-1&&d.getDate()===+m[2];var t=new Date();t.setHours(0,0,0,0);if(ok&&x.id==='pick'&&d<t){bad(x,'The pick-up date has already passed. Enter today or a later date',L);return}}
+ if(!ok)bad(x,x.id==='card'&&v?'The card number has 14 digits':x.dataset.m,L)});
+var b=document.createElement('div');b.tabIndex=-1;
+if(L.length){b.id='sum';b.innerHTML='<h2>'+(L.length===1?'One answer needs':L.length+' answers need')+' another look</h2><ul></ul>';L.forEach(function(e){var li=document.createElement('li'),a=document.createElement('a');a.href='#'+e[0];a.textContent=e[1];a.onclick=function(z){z.preventDefault();document.getElementById(e[0]).focus()};li.appendChild(a);b.lastChild.appendChild(li)});document.title='Error: '+document.title.replace(/^Error: /,'')}
+else{b.id='ok';b.innerHTML='<h2>Everything is filled in</h2><p>This is a sample, so nothing was sent. On a real site the form goes where your office wants it.</p>';document.title=document.title.replace(/^Error: /,'')}
+msg.appendChild(b);b.focus()});
+document.getElementById('print').onclick=function(){window.print()}})();
+</script></body></html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One paper form, rebuilt so that everybody can fill it in</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#1a1f24;font:17px/1.55 system-ui,Arial,sans-serif}main{max-width:1080px;margin:0 auto;padding:36px 18px 60px}h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:0 0 12px;max-width:20ch;color:#0f3d4c}h2{font-size:22px;margin:36px 0 10px;color:#0f3d4c}p,li{max-width:66ch}a{color:#0b5270}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.pair img{display:block;width:100%;border:1px solid #aab6bb;background:#fff}figure{margin:0}figcaption{font-weight:700;margin:0 0 8px}pre{white-space:pre-wrap;background:#fff;border:1px solid #aab6bb;padding:14px;margin:10px 0 0;font:15px/1.5 ui-monospace,Menlo,monospace}.b{display:inline-block;margin:12px 12px 0 0;padding:12px 18px;background:#0f3d4c;color:#fff;text-decoration:none;font-weight:700}:focus-visible{outline:3px solid #b34700;outline-offset:2px}@media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}</style></head><body><main>
+<h1>One paper form, rebuilt so that everybody can fill it in</h1>
+<p>The library is invented. We made the old form to look like the usual kind: a page of underscores saved as a PDF. It has to be printed, and software that reads aloud finds no fields in it.</p>
+<p><a class="b" href="https://htmlpreview.github.io/?https://github.com/gibrilkanu37-web/zausclud/blob/main/samples/form/form.html">Try the web form</a><a class="b" href="https://raw.githubusercontent.com/gibrilkanu37-web/zausclud/main/samples/form/after.pdf">Get the new PDF</a></p>
+<div class="pair" style="margin-top:28px"><figure><figcaption>Before</figcaption><img src="before.png" alt="The old form: a centred title, rows of underscores and one block of rules"><pre>What the file holds:
+no tags, no headings, no fields.
+"Name: ______" is a line of plain text.</pre></figure><figure><figcaption>After</figcaption><img src="after.png" alt="The new form: four numbered sections, boxes to type in, tick boxes and a numbered list of rules"><pre>What the file holds now:
+Heading 1, four headings below it, a list of 4 rules.
+The second box is named "Library card number.
+14 digits, on the back of your card", required.</pre></figure></div>
+<h2>What was tested</h2><ul>
+<li>The PDF: 14 fields, each with a spoken name, all inside the tag tree and in reading order. Typed into and saved.</li>
+<li>The web form: no faults found by the axe-core checker when empty, when full of mistakes and when finished, on a wide screen and on a phone. A mistake is named in words, and the list of mistakes leads to each one.</li></ul>
+<h2>What was not</h2><p>No person who uses a screen reader has tried this sample yet, and it has not been through the PAC or veraPDF checkers. Automatic checks find some faults and not all of them. This is careful work on a form, not a legal certificate.</p>
+<h2>Yours</h2><p>US$45 for a form of up to two pages: the PDF, the web version and the test notes. Send the form, look at the finished work, and pay only if you keep it. Write to <a href="mailto:gibrilkanu37@gmail.com?subject=A%20form%20to%20rebuild">gibrilkanu37@gmail.com</a>. The first answer comes from an automatic assistant.</p>
+<p>Sample made with code and AI tools. The <a href="https://github.com/gibrilkanu37-web/zausclud/tree/main/samples/form">script and the checker</a> are here too.</p>
+</main></body></html>
