@@ -47,3 +47,37 @@ export class Pointer {
   get up() { const k = this.keys; return !!(k.Space || k.ArrowUp || k.KeyW); }
   get side() { const k = this.keys; return (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0); }
 }
+
+// Upright stage: draw in fixed units (720 x 1280 by default) on any screen. Extra room is shown as margin, never stretched.
+export class Stage {
+  constructor(cv, W = 720, H = 1280, maxPixels = 1.7e6) { this.W = W; this.H = H; this.shake = 0; this.s = new Screen(cv, maxPixels); this.c = this.s.c; this.s.onfit = () => this.fit(); this.fit(); }
+  fit() { const s = this.s; this.z = Math.min(s.w / this.W, s.h / this.H); this.ox = (s.w - this.W * this.z) / 2; this.oy = (s.h - this.H * this.z) / 2; this.left = -this.ox / this.z; this.top = -this.oy / this.z; this.vw = s.w / this.z; this.vh = s.h / this.z; this.onfit && this.onfit(); }
+  begin(margin = '#000') { const c = this.c, k = this.s.k, q = this.shake; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = margin; c.fillRect(0, 0, this.s.cv.width, this.s.cv.height); const dx = q ? (Math.random() - .5) * q : 0, dy = q ? (Math.random() - .5) * q : 0; c.setTransform(this.z * k, 0, 0, this.z * k, (this.ox + dx * this.z) * k, (this.oy + dy * this.z) * k); }
+  at(p) { return { x: (p.x - this.ox) / this.z, y: (p.y - this.oy) / this.z }; }
+}
+// Fixed-step loop. Rules always advance in equal steps, so a robot and a phone play the same game.
+export class Loop {
+  constructor(step, draw, hz = 120) { this.dt = 1 / hz; this.acc = 0; this.slow = 1; this.freeze = 0; this.step = step; this.draw = draw; this.last = 0; const f = t => { requestAnimationFrame(f); this.tick(Math.min(.1, (t - (this.last || t)) / 1000)); this.last = t; }; requestAnimationFrame(f); }
+  tick(d) { if (this.freeze > 0) { this.freeze -= d; } else { this.acc += d * this.slow; while (this.acc >= this.dt) { this.acc -= this.dt; this.step(this.dt); } } this.draw(d); }
+}
+// Presses are queued, so a tap that begins and ends inside one frame is never lost. Coordinates are in stage units.
+export class Finger {
+  constructor(el, stage) {
+    this.q = []; this.down = false; this.x = this.y = this.sx = this.sy = 0; this.t0 = 0; const put = e => Object.assign(this, stage.at({ x: e.clientX, y: e.clientY }));
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button || this.down) return; this.id = e.pointerId; put(e); this.sx = this.x; this.sy = this.y; this.t0 = performance.now(); this.down = true; try { el.setPointerCapture(e.pointerId); } catch {} this.q.push({ k: 'down', x: this.x, y: this.y }); this.wake && this.wake(); });
+    el.addEventListener('pointermove', e => { if (!this.down || e.pointerId === this.id) put(e); });
+    const up = e => { if (!this.down || e.pointerId !== this.id) return; put(e); this.down = false; this.q.push({ k: 'up', x: this.x, y: this.y, dx: this.x - this.sx, dy: this.y - this.sy, ms: performance.now() - this.t0 }); this.wake && this.wake(); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  take() { const q = this.q; this.q = []; return q; }
+}
+// Small step sequencer. Give it bars of semitone steps; intensity 0..1 opens the parts one by one.
+export class Music {
+  constructor(sound, { bpm = 104, root = 110, parts = [] } = {}) { this.s = sound; this.len = 60 / bpm / 4; this.root = root; this.parts = parts; this.level = 1; this.i = 0; this.on = false; }
+  play() { if (this.on || !this.s.ready) return; this.on = true; this.next = this.s.x.currentTime + .05; this.id = setInterval(() => this.fill(), 60); }
+  stop() { this.on = false; clearInterval(this.id); }
+  fill() { const x = this.s.x; if (x.state !== 'running') return; if (this.next < x.currentTime - .3) this.next = x.currentTime + .05; while (this.next < x.currentTime + .2) { for (const p of this.parts) { if ((p.from || 0) > this.level) continue; const n = p.notes[this.i % p.notes.length]; if (n === null || n === undefined) continue; this.s.tone(this.root * 2 ** ((n + (p.up || 0)) / 12), { at: this.next, len: p.len || .3, type: p.type || 'triangle', g: p.g || .08, wet: p.wet ?? .3, to: p.to ? p.to : 0 }); } this.i++; this.next += this.len; } }
+}
+// Seeded random numbers, so the same seed gives the same level to a player and to a robot.
+export const seeded = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
