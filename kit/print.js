@@ -8,13 +8,14 @@ const VS = 'attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=ve
 const FS = `precision highp float;varying vec2 u;uniform sampler2D t;uniform vec2 size,o1,o2,o3;uniform vec3 paper,i1,i2,i3;uniform float dot_,grain,time,wash;
 float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float plate(float v,vec2 q,float a,float s){float c=cos(a),d=sin(a);vec2 r=mat2(c,-d,d,c)*q/dot_;vec2 g=fract(r)-.5;float rad=length(g);
+float plate(float v,vec2 q,float a,float s,float edge){float c=cos(a),d=sin(a);vec2 r=mat2(c,-d,d,c)*q/dot_;vec2 g=fract(r)-.5;float rad=length(g);
  float e=1.4/dot_;float need=sqrt(v/3.14159);if(v>.5)need=.7071-sqrt((1.-v)/3.14159);float on=v>.5?1.-smoothstep(-e,e,(sqrt((1.-v)/3.14159))-length(abs(g)-.5)):smoothstep(-e,e,need-rad);
- on=mix(on,v,smoothstep(.93,1.,v)+1.-smoothstep(.0,.05,v));float dry=n(q*.9+s)*.6+n(q*.13+s)*.4;return on*(1.-grain*smoothstep(.55,.95,dry));}
+ on=mix(on,v,smoothstep(.93,1.,v)+1.-smoothstep(.0,.05,v));on=mix(on,v,edge);float dry=n(q*.9+s)*.6+n(q*.13+s)*.4;return on*(1.-grain*smoothstep(.55,.95,dry));}
 void main(){vec2 q=vec2(u.x,1.-u.y)*size;vec2 w=vec2(n(q*.012+time),n(q*.012+9.+time))-.5;
  float a=texture2D(t,u+(o1+w*wash)/size).r,b=texture2D(t,u+(o2-w*wash)/size).g,c=texture2D(t,u+(o3+w.yx*wash)/size).b;
+ vec2 px=1.2/size;vec3 ed=smoothstep(.12,.4,abs(texture2D(t,u+vec2(px.x,0.)).rgb-texture2D(t,u-vec2(px.x,0.)).rgb)+abs(texture2D(t,u+vec2(0.,px.y)).rgb-texture2D(t,u-vec2(0.,px.y)).rgb));
  vec3 col=paper*(1.-.05*n(q*.5)-.035*n(q*vec2(.06,.5)));
- col*=mix(vec3(1.),i1,plate(a,q,.26,time*31.));col*=mix(vec3(1.),i2,plate(b,q,1.31,time*31.+40.));col*=mix(vec3(1.),i3,plate(c,q,.785,time*31.+80.));
+ col*=mix(vec3(1.),i1,plate(a,q,.26,time*31.,ed.r));col*=mix(vec3(1.),i2,plate(b,q,1.31,time*31.+40.,ed.g));col*=mix(vec3(1.),i3,plate(c,q,.785,time*31.+80.,ed.b));
  gl_FragColor=vec4(col,1.);}`;
 export class Press {
   // src: the canvas you draw on (keep it out of the page). out: the canvas people see. inks: { paper, a, b, c } as #rrggbb.

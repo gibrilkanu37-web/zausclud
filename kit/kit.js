@@ -65,9 +65,9 @@ export class Finger {
   constructor(el, stage) {
     this.q = []; this.down = false; this.x = this.y = this.sx = this.sy = 0; this.t0 = 0; const put = e => Object.assign(this, stage.at({ x: e.clientX, y: e.clientY }));
     el.style.touchAction = 'none';
-    el.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button || this.down) return; this.id = e.pointerId; put(e); this.sx = this.x; this.sy = this.y; this.t0 = performance.now(); this.down = true; try { el.setPointerCapture(e.pointerId); } catch {} this.q.push({ k: 'down', x: this.x, y: this.y }); this.wake && this.wake(); });
-    el.addEventListener('pointermove', e => { if (!this.down || e.pointerId === this.id) put(e); });
-    const up = e => { if (!this.down || e.pointerId !== this.id) return; put(e); this.down = false; this.q.push({ k: 'up', x: this.x, y: this.y, dx: this.x - this.sx, dy: this.y - this.sy, ms: performance.now() - this.t0 }); this.wake && this.wake(); };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button) return; if (this.down) { this.other = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY }; return; } this.other = null; this.id = e.pointerId; put(e); this.sx = this.x; this.sy = this.y; this.t0 = performance.now(); this.down = true; try { el.setPointerCapture(e.pointerId); } catch {} this.q.push({ k: 'down', x: this.x, y: this.y }); this.wake && this.wake(); });
+    el.addEventListener('pointermove', e => { if (!this.down || e.pointerId === this.id) put(e); else if (this.other && e.pointerId === this.other.id) { this.other.clientX = e.clientX; this.other.clientY = e.clientY; } });
+    const up = e => { if (this.other && e.pointerId === this.other.id) { this.other = null; return; } if (!this.down || e.pointerId !== this.id) return; put(e); if (this.other) { this.id = this.other.id; put(this.other); this.other = null; return; } this.down = false; this.q.push({ k: 'up', x: this.x, y: this.y, dx: this.x - this.sx, dy: this.y - this.sy, ms: performance.now() - this.t0 }); this.wake && this.wake(); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', e => e.preventDefault());
   }
   take() { const q = this.q; this.q = []; return q; }
