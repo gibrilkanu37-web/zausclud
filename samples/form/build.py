@@ -35,4 +35,10 @@ for f in form.Fields:
 x = pdf.Root.Metadata.read_bytes().decode('utf8')
 x = re.sub(r'<rdf:Description[^>]*>\s*<(\w+:)?part>1</(\w+:)?part>\s*</rdf:Description>|\s\w+:part="1"|<pdfuaid:part>1</pdfuaid:part>', '', x)
 pdf.Root.Metadata = pdf.make_stream(x.encode('utf8'), Type=Name.Metadata, Subtype=Name.XML)
+# typed text uses plain Helvetica, which every reader has, instead of a cut-down embedded font
+form = pdf.Root.AcroForm
+form.DR.Font.Helv = pdf.make_indirect(Dictionary(Type=Name.Font, Subtype=Name.Type1, BaseFont=Name.Helvetica, Encoding=Name.WinAnsiEncoding))
+form.DA = String('/Helv 11 Tf 0 g')
+for f in form.Fields:
+    if f.get('/FT') == Name.Tx: f.DA = String('/Helv 11 Tf 0 g')
 pdf.save('after.pdf')
